@@ -1,0 +1,20 @@
+# v4 Bug Fixes Complete
+
+## Bug 1: Theme switching
+- Replaced `didSet` on `themeKey` with explicit `switchTheme(to:)` method
+- Avoids `@Observable` macro nested `withMutation` issue where writes to color properties inside `didSet` weren't properly tracked
+- Updated `SettingsView.swift` to call `lm.switchTheme(to: theme.key)`
+
+## Bug 2: Font selection
+- FontHelper already correct: uses `Songti SC` for Chinese serif, `.system(style, design: .default)` for sans-serif
+- All 7 views verified: correctly pass `lm.useSerifFont` to `.appFont()` calls
+
+## Bug 3: Session row tap
+- SessionRow button action correctly creates WorkSession, inserts, saves
+- ContentView `@Query` correctly filters `endTime == nil`
+- Removed debug overlay from ContentView
+
+## Files changed:
+- `Managers/LocalizationManager.swift` — `switchTheme(to:)` method, removed `didSet` from `themeKey`
+- `Views/SettingsView.swift` — use `switchTheme(to:)` instead of direct assignment
+- `ContentView.swift` — removed debug overlay

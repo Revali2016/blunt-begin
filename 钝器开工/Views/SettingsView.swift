@@ -50,7 +50,7 @@ struct SettingsView: View {
                         LazyVGrid(columns: themeColumns, spacing: 10) {
                             ForEach(LocalizationManager.allThemes) { theme in
                                 Button {
-                                    lm.themeKey = theme.key
+                                    lm.switchTheme(to: theme.key)
                                 } label: {
                                     VStack(spacing: 6) {
                                         RoundedRectangle(cornerRadius: 10)

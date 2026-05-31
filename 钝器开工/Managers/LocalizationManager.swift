@@ -27,7 +27,15 @@ final class LocalizationManager {
     // ── 持久化属性 ──
     var currentLanguage: String { didSet { save() } }
     var useSerifFont: Bool = true  { didSet { save() } }
-    var themeKey: String = "warm_paper" { didSet { print("[DEBUG] themeKey changed to: \(themeKey)"); updateColors(); save() } }
+    var themeKey: String = "warm_paper"
+
+    /// 切换主题：避免 @Observable didSet 中嵌套 withMutation 导致视图不更新
+    func switchTheme(to key: String) {
+        guard key != themeKey else { return }
+        themeKey = key
+        updateColors()
+        save()
+    }
 
     // ── 直接存储的颜色值（非 computed），确保 @Observable 追踪 ──
     private(set) var backgroundColor: Color = Color(hex: "F3E9D2")
@@ -41,7 +49,7 @@ final class LocalizationManager {
         self.useSerifFont = UserDefaults.standard.object(forKey: "useSerifFont") as? Bool ?? true
         let storedKey = UserDefaults.standard.string(forKey: "themeKey") ?? Self.warmPaperKey
         self.themeKey = storedKey
-        // themeKey didSet 在 init 中不触发，手动调用一次确保初始颜色正确
+        // init 中 property observer 不触发，手动调用一次确保初始颜色正确
         updateColors()
     }
 
