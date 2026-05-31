@@ -158,48 +158,57 @@ private struct SessionRow: View {
     }
 
     var body: some View {
-        Button {
-            let newSession = WorkSession(title: session.title)
-            modelContext.insert(newSession)
-            do {
-                try modelContext.save()
-            } catch {
-                print("[SessionRow] Failed to save new session: \(error.localizedDescription)")
-            }
-        } label: {
-            HStack(spacing: 8) {
-                Text(timeText)
-                    .font(.appFont(.caption, useSerif: lm.useSerifFont))
-                    .foregroundColor(lm.secondaryTextColor)
-                    .frame(width: 44, alignment: .leading)
+        HStack(spacing: 8) {
+            Text(timeText)
+                .font(.appFont(.caption, useSerif: lm.useSerifFont))
+                .foregroundColor(lm.secondaryTextColor)
+                .frame(width: 44, alignment: .leading)
 
-                Text(session.title)
-                    .font(.appFont(.body, useSerif: lm.useSerifFont))
-                    .foregroundColor(lm.textColor)
-                    .lineLimit(1)
+            Text(session.title)
+                .font(.appFont(.body, useSerif: lm.useSerifFont))
+                .foregroundColor(lm.textColor)
+                .lineLimit(1)
 
-                Spacer()
+            Spacer()
 
-                if let tag = session.tagName {
-                    Text(tag)
-                        .font(.appFont(.caption2, useSerif: lm.useSerifFont))
-                        .foregroundColor(lm.primaryColor)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 2)
-                        .background(lm.primaryColor.opacity(0.1))
-                        .clipShape(Capsule())
-                }
-
-                Text(durationText)
-                    .font(.appFont(.caption, useSerif: lm.useSerifFont))
+            if let tag = session.tagName {
+                Text(tag)
+                    .font(.appFont(.caption2, useSerif: lm.useSerifFont))
                     .foregroundColor(lm.primaryColor)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .background(lm.primaryColor.opacity(0.1))
+                    .clipShape(Capsule())
             }
-            .padding(.vertical, 10)
-            .padding(.horizontal, 14)
-            .background(lm.cardBackgroundColor)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-            .shadow(color: .black.opacity(0.04), radius: 2, y: 1)
+
+            Text(durationText)
+                .font(.appFont(.caption, useSerif: lm.useSerifFont))
+                .foregroundColor(lm.primaryColor)
+
+            // 复工按钮：显式入口，点击创建同名新任务
+            Button {
+                let newSession = WorkSession(title: session.title)
+                modelContext.insert(newSession)
+                do {
+                    try modelContext.save()
+                } catch {
+                    print("[SessionRow] Failed to save new session: \(error.localizedDescription)")
+                }
+            } label: {
+                Image(systemName: "arrow.clockwise")
+                    .font(.caption)
+                    .fontWeight(.semibold)
+                    .foregroundColor(lm.primaryColor)
+                    .padding(6)
+                    .background(lm.primaryColor.opacity(0.1))
+                    .clipShape(Circle())
+            }
+            .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
+        .padding(.vertical, 10)
+        .padding(.horizontal, 14)
+        .background(lm.cardBackgroundColor)
+        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .shadow(color: .black.opacity(0.04), radius: 2, y: 1)
     }
 }

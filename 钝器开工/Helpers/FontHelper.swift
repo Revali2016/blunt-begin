@@ -3,19 +3,37 @@ import SwiftUI
 // MARK: - Font 扩展：支持中英文衬线体
 
 extension Font {
-    /// 返回适配当前语言与衬线偏好的字体
+    /// 衬线字体名称（宋体-简），iOS 内置
+    private static let serifFamily = "Songti SC"
+
+    /// 返回适配当前语言与衬线偏好的字体（Dynamic Type）
     static func appFont(_ style: Font.TextStyle = .body, useSerif: Bool) -> Font {
         if useSerif {
-            let baseSize = UIFont.preferredFont(forTextStyle: Self.uiTextStyle(for: style)).pointSize
-            return .custom("Songti SC", size: baseSize, relativeTo: style)
+            let textStyle = Self.uiTextStyle(for: style)
+            let baseSize = UIFont.preferredFont(forTextStyle: textStyle).pointSize
+            // 使用 UIFont 创建宋体，支持 Dynamic Type 缩放
+            if let uiFont = UIFont(name: serifFamily, size: baseSize) {
+                let scaledFont = UIFontMetrics(forTextStyle: textStyle).scaledFont(for: uiFont)
+                return Font(scaledFont)
+            }
+            // fallback：若 Songti SC 不可用，使用系统衬线设计
+            return .system(style, design: .serif)
         }
         return .system(style, design: .default)
     }
 
-    /// 自定义字号版本
+    /// 自定义字号版本（固定字号）
     static func appFont(size: CGFloat, weight: Font.Weight = .regular, useSerif: Bool) -> Font {
         if useSerif {
-            return .custom("Songti SC", fixedSize: size).weight(weight)
+            // 使用 UIFont + 字体描述符添加 weight trait，
+            // 避免 .custom().weight() 链式调用在缺少对应 weight 变体时回退到系统字体
+            if let uiFont = UIFont(name: serifFamily, size: size) {
+                let descriptor = uiFont.fontDescriptor.addingAttributes([
+                    .traits: [UIFontDescriptor.TraitKey.weight: weight.uiFontWeight]
+                ])
+                return Font(UIFont(descriptor: descriptor, size: size))
+            }
+            return .system(size: size, weight: weight, design: .serif)
         }
         return .system(size: size, weight: weight, design: .default)
     }
@@ -35,6 +53,25 @@ extension Font {
         case .caption2:     return .caption2
         case .footnote:     return .footnote
         @unknown default:   return .body
+        }
+    }
+}
+
+// MARK: - Font.Weight → UIFont.Weight 映射
+
+private extension Font.Weight {
+    var uiFontWeight: UIFont.Weight {
+        switch self {
+        case .ultraLight: return .ultraLight
+        case .thin:       return .thin
+        case .light:      return .light
+        case .regular:    return .regular
+        case .medium:     return .medium
+        case .semibold:   return .semibold
+        case .bold:       return .bold
+        case .heavy:      return .heavy
+        case .black:      return .black
+        default:          return .regular
         }
     }
 }
