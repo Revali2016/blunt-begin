@@ -17,8 +17,9 @@ enum SeedData {
     static func seedIfNeeded(modelContext: ModelContext) {
         // 清理遗留标签：定向越野（此前已从预设移除）
         let allTags = try? modelContext.fetch(FetchDescriptor<Tag>())
-        if let oldTags = allTags?.filter({ $0.name == "定向越野" }) {
+        if let oldTags = allTags?.filter({ $0.name == "定向越野" }), !oldTags.isEmpty {
             for tag in oldTags { modelContext.delete(tag) }
+            try? modelContext.save()  // 必须 save，否则删除不持久化（尤其当标签表非空时）
         }
 
         let descriptor = FetchDescriptor<Tag>()
