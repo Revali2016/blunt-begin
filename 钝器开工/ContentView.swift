@@ -25,21 +25,6 @@ struct ContentView: View {
                     .transition(.opacity)
             }
 
-            // DEBUG: 显示当前主题
-            VStack {
-                HStack {
-                    Text("主题: \(lm.themeKey)")
-                        .font(.system(size: 10))
-                        .foregroundColor(.red)
-                        .padding(4)
-                        .background(Color.white.opacity(0.7))
-                        .cornerRadius(4)
-                    Spacer()
-                }
-                Spacer()
-            }
-            .padding(.top, 4)
-            .padding(.leading, 4)
         }
         .animation(.easeInOut(duration: 0.3), value: activeSessions.first?.id)
         .onAppear {
