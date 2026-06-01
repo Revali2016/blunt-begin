@@ -138,15 +138,43 @@ struct HomeView: View {
 
     // MARK: - 底部标签栏
 
+    private let tabDefs: [(tag: Int, icon: String, key: String)] = [
+        (0, "house", "开始"),
+        (1, "chart.bar.xaxis", "回顾"),
+        (2, "clock.arrow.circlepath", "历史"),
+        (3, "gearshape", "设置"),
+    ]
+
     private var tabBarView: some View {
-        Picker("", selection: $selectedTab) {
-            Label(lm.localized("开始"), systemImage: "house").tag(0)
-            Label(lm.localized("回顾"), systemImage: "chart.bar.xaxis").tag(1)
-            Label(lm.localized("历史"), systemImage: "clock.arrow.circlepath").tag(2)
-            Label(lm.localized("设置"), systemImage: "gearshape").tag(3)
+        HStack(spacing: 0) {
+            ForEach(tabDefs, id: \.tag) { def in
+                Button {
+                    selectedTab = def.tag
+                } label: {
+                    VStack(spacing: 2) {
+                        Image(systemName: def.icon)
+                            .font(.system(size: 15))
+                        Text(lm.localized(def.key))
+                            .font(.appFont(.caption2, useSerif: lm.useSerifFont))
+                    }
+                    .foregroundColor(selectedTab == def.tag ? .primary : .secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .background(
+                        Group {
+                            if selectedTab == def.tag {
+                                RoundedRectangle(cornerRadius: 8)
+                                    .fill(.regularMaterial)
+                            }
+                        }
+                    )
+                    .padding(2)
+                }
+            }
         }
-        .pickerStyle(.segmented)
-        .controlSize(.large)
+        .padding(2)
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
     }
