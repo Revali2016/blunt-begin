@@ -13,6 +13,7 @@ struct HomeView: View {
 
     @State private var showNewSession = false
     @State private var selectedTab = 0
+    @Namespace private var tabAnimation
 
     @AppStorage("bluntStreak") private var bluntStreak = 0
 
@@ -149,7 +150,9 @@ struct HomeView: View {
         HStack(spacing: 0) {
             ForEach(tabDefs, id: \.tag) { def in
                 Button {
-                    selectedTab = def.tag
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                        selectedTab = def.tag
+                    }
                 } label: {
                     VStack(spacing: 2) {
                         Image(systemName: def.icon)
@@ -160,16 +163,17 @@ struct HomeView: View {
                     .foregroundColor(selectedTab == def.tag ? .primary : .secondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
-                    .background(
-                        Group {
-                            if selectedTab == def.tag {
-                                RoundedRectangle(cornerRadius: 8)
-                                    .fill(.regularMaterial)
-                            }
-                        }
-                    )
                     .padding(2)
                 }
+                .background(
+                    Group {
+                        if selectedTab == def.tag {
+                            RoundedRectangle(cornerRadius: 8)
+                                .fill(.regularMaterial)
+                                .matchedGeometryEffect(id: "tab_bg", in: tabAnimation)
+                        }
+                    }
+                )
             }
         }
         .padding(2)
