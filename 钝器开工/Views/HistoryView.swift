@@ -4,7 +4,6 @@ import SwiftData
 /// 历史记录：按日期分组（今天 / 昨天 / 更早），每组显示总时长与会话列表
 struct HistoryView: View {
     @Environment(LocalizationManager.self) var lm
-    @Environment(\.dismiss) private var dismiss
 
     @Query(sort: \WorkSession.startTime, order: .reverse) private var allSessions: [WorkSession]
 
@@ -59,12 +58,6 @@ struct HistoryView: View {
             .background(lm.backgroundColor)
             .navigationTitle(lm.localized("历史"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(lm.localized("完成")) { dismiss() }
-                        .foregroundColor(lm.primaryColor)
-                }
-            }
         }
     }
 

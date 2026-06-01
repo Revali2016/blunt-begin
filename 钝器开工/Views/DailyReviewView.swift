@@ -4,7 +4,6 @@ import SwiftData
 /// 回顾页：按天展示每日总结卡片
 struct DailyReviewView: View {
     @Environment(LocalizationManager.self) var lm
-    @Environment(\.dismiss) private var dismiss
 
     @Query(sort: \WorkSession.startTime, order: .reverse) private var allSessions: [WorkSession]
     @Query(sort: \Tag.sortOrder) private var tags: [Tag]
@@ -57,12 +56,6 @@ struct DailyReviewView: View {
             .background(lm.backgroundColor)
             .navigationTitle(lm.localized("回顾"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(lm.localized("完成")) { dismiss() }
-                        .foregroundColor(lm.primaryColor)
-                }
-            }
         }
     }
 

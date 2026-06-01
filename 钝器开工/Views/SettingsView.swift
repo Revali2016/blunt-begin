@@ -4,7 +4,6 @@ import SwiftData
 /// 设置页：语言切换 + 字体选择 + 背景主题 + 标签管理入口
 struct SettingsView: View {
     @Environment(LocalizationManager.self) var lm
-    @Environment(\.dismiss) private var dismiss
 
     @State private var selectedKey: String = ""
     private let themeColumns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
@@ -118,12 +117,6 @@ struct SettingsView: View {
             .onAppear { selectedKey = lm.themeKey }
             .navigationTitle(lm.localized("设置"))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(lm.localized("完成")) { dismiss() }
-                        .foregroundColor(lm.primaryColor)
-                }
-            }
         }
     }
 
