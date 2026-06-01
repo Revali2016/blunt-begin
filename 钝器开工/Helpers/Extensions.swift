@@ -25,4 +25,18 @@ extension Color {
             opacity: Double(a) / 255
         )
     }
+
+    /// 根据背景 hex 色自动返回黑或白以保证文字可读（W3C 亮度公式）
+    static func contrastingText(forHex hex: String) -> Color {
+        let h = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        guard h.count >= 6 else { return .black }
+        var int: UInt64 = 0
+        Scanner(string: String(h.prefix(6))).scanHexInt64(&int)
+        let r = Double((int >> 16) & 0xFF) / 255
+        let g = Double((int >> 8) & 0xFF) / 255
+        let b = Double(int & 0xFF) / 255
+        // W3C 相对亮度
+        let luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+        return luminance > 0.55 ? .black : .white
+    }
 }

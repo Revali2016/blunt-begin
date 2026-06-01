@@ -8,10 +8,12 @@ struct CompleteSessionSheet: View {
 
     @Query(sort: \Tag.sortOrder) private var tags: [Tag]
 
-    let onComplete: (String?) -> Void
+    let onComplete: (String?, String?) -> Void  // (tagName, note)
     let onContinue: (() -> Void)?
 
     @State private var selectedTag: String? = nil
+    @State private var note = ""
+    @State private var wisdom: String = Self.wisdomQuotes.randomElement()!
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 4)
 
@@ -60,12 +62,23 @@ struct CompleteSessionSheet: View {
                 }
                 .padding(.horizontal, 20)
 
+                // ── 备注 ──
+                TextField("记一句复盘…", text: $note, axis: .vertical)
+                    .font(.appFont(.body, useSerif: lm.useSerifFont))
+                    .textFieldStyle(.plain)
+                    .padding()
+                    .background(lm.cardBackgroundColor)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .shadow(color: .black.opacity(0.04), radius: 2, y: 1)
+                    .padding(.horizontal, 20)
+                    .lineLimit(2...5)
+
                 Spacer()
 
                 // 继续开工（在跳过按钮上方）
                 if let onContinue = onContinue {
                     Button {
-                        onComplete(selectedTag)
+                        onComplete(selectedTag, trimmedNote)
                         dismiss()
                         onContinue()
                     } label: {
@@ -78,7 +91,7 @@ struct CompleteSessionSheet: View {
 
                 // 跳过按钮
                 Button {
-                    onComplete(nil)
+                    onComplete(nil, trimmedNote)
                     dismiss()
                 } label: {
                     Text(lm.localized("跳过，直接完成"))
@@ -86,13 +99,38 @@ struct CompleteSessionSheet: View {
                         .foregroundColor(lm.secondaryTextColor)
                 }
                 .padding(.bottom, 36)
+
+                // 随机心法
+                Text(wisdom)
+                    .font(.appFont(.caption, useSerif: lm.useSerifFont))
+                    .foregroundColor(lm.primaryColor.opacity(0.7))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 20)
             }
             .background(lm.backgroundColor)
         }
     }
 
+    /// 心法池：每次弹出随机选一条
+    private static let wisdomQuotes = [
+        "慢在准备，败在完美",
+        "快在行动，成在迭代",
+        "完成永远优于完美",
+        "钝器是开局的勇气，磨刀是长期的实力",
+        "万事不求开局精，只求日日有精进",
+        "粗糙开局 → 暴露问题 → 针对性优化 → 趋于完美",
+        "没有行动，就没有真正的优化方向",
+    ]
+
     /// 根据当前语言返回标签显示名
     private func displayName(for tag: Tag) -> String {
         lm.currentLanguage == "zh" ? tag.name : tag.nameEn
+    }
+
+    /// trim 后的 note，空字符串视为 nil
+    private var trimmedNote: String? {
+        let t = note.trimmingCharacters(in: .whitespaces)
+        return t.isEmpty ? nil : t
     }
 }

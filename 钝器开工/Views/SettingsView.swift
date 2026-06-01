@@ -6,6 +6,7 @@ struct SettingsView: View {
     @Environment(LocalizationManager.self) var lm
     @Environment(\.dismiss) private var dismiss
 
+    @State private var selectedKey: String = ""
     private let themeColumns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
 
     var body: some View {
@@ -16,6 +17,7 @@ struct SettingsView: View {
                     HStack {
                         Text(lm.localized("语言"))
                             .font(.appFont(.body, useSerif: lm.useSerifFont))
+                            .foregroundColor(lm.textColor)
                         Spacer()
                         Picker("", selection: Bindable(lm).currentLanguage) {
                             Text(lm.localized("中文")).tag("zh")
@@ -24,6 +26,7 @@ struct SettingsView: View {
                         .pickerStyle(.segmented)
                         .frame(width: 140)
                     }
+                    .listRowBackground(cardStyle)
                 }
 
                 // ── 字体选择 ──
@@ -31,6 +34,7 @@ struct SettingsView: View {
                     HStack {
                         Text(lm.localized("字体"))
                             .font(.appFont(.body, useSerif: lm.useSerifFont))
+                            .foregroundColor(lm.textColor)
                         Spacer()
                         Picker("", selection: Bindable(lm).useSerifFont) {
                             Text(lm.localized("衬线体")).tag(true)
@@ -39,6 +43,7 @@ struct SettingsView: View {
                         .pickerStyle(.segmented)
                         .frame(width: 140)
                     }
+                    .listRowBackground(cardStyle)
                 }
 
                 // ── 背景主题 ──
@@ -46,51 +51,54 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(lm.localized("背景主题"))
                             .font(.appFont(.body, useSerif: lm.useSerifFont))
+                            .foregroundColor(lm.textColor)
 
                         LazyVGrid(columns: themeColumns, spacing: 10) {
                             ForEach(LocalizationManager.allThemes) { theme in
-                                Button {
-                                    lm.switchTheme(to: theme.key)
-                                } label: {
-                                    VStack(spacing: 6) {
-                                        RoundedRectangle(cornerRadius: 10)
-                                            .fill(theme.colors.backgroundColor)
-                                            .frame(height: 48)
-                                            .overlay(
-                                                RoundedRectangle(cornerRadius: 4)
-                                                    .fill(theme.colors.primaryColor)
-                                                    .frame(width: 20, height: 4)
-                                                    .padding(.horizontal, 6),
-                                                alignment: .bottom
-                                            )
-                                            .overlay(
-                                                RoundedRectangle(cornerRadius: 10)
-                                                    .stroke(
-                                                        lm.themeKey == theme.key
-                                                            ? lm.primaryColor
-                                                            : Color.clear,
-                                                        lineWidth: 2.5
-                                                    )
-                                            )
-                                            .overlay(
-                                                lm.themeKey == theme.key
-                                                    ? Image(systemName: "checkmark.circle.fill")
-                                                        .font(.caption)
-                                                        .foregroundColor(lm.primaryColor)
-                                                        .padding(4)
-                                                    : nil,
-                                                alignment: .topTrailing
-                                            )
+                                VStack(spacing: 6) {
+                                    RoundedRectangle(cornerRadius: 10)
+                                        .fill(theme.colors.backgroundColor)
+                                        .frame(height: 48)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 4)
+                                                .fill(theme.colors.primaryColor)
+                                                .frame(width: 20, height: 4)
+                                                .padding(.horizontal, 6),
+                                            alignment: .bottom
+                                        )
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 10)
+                                                .stroke(
+                                                    selectedKey == theme.key
+                                                        ? lm.primaryColor
+                                                        : Color.clear,
+                                                    lineWidth: 2.5
+                                                )
+                                        )
+                                        .overlay(
+                                            selectedKey == theme.key
+                                                ? Image(systemName: "checkmark.circle.fill")
+                                                    .font(.caption)
+                                                    .foregroundColor(lm.primaryColor)
+                                                    .padding(4)
+                                                : nil,
+                                            alignment: .topTrailing
+                                        )
 
-                                        Text(lm.displayName(forThemeKey: theme.key))
-                                            .font(.appFont(.caption2, useSerif: lm.useSerifFont))
-                                            .foregroundColor(lm.textColor)
-                                            .lineLimit(1)
-                                    }
+                                    Text(lm.displayName(forThemeKey: theme.key))
+                                        .font(.appFont(.caption2, useSerif: lm.useSerifFont))
+                                        .foregroundColor(lm.textColor)
+                                        .lineLimit(1)
+                                }
+                                .contentShape(Rectangle())
+                                .onTapGesture {
+                                    selectedKey = theme.key
+                                    lm.switchTheme(to: theme.key)
                                 }
                             }
                         }
                     }
+                    .listRowBackground(cardStyle)
                 }
 
                 // ── 标签管理入口 ──
@@ -100,11 +108,14 @@ struct SettingsView: View {
                     } label: {
                         Text(lm.localized("标签管理"))
                             .font(.appFont(.body, useSerif: lm.useSerifFont))
+                            .foregroundColor(lm.textColor)
                     }
+                    .listRowBackground(cardStyle)
                 }
             }
             .scrollContentBackground(.hidden)
             .background(lm.backgroundColor)
+            .onAppear { selectedKey = lm.themeKey }
             .navigationTitle(lm.localized("设置"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -114,5 +125,13 @@ struct SettingsView: View {
                 }
             }
         }
+    }
+
+    // MARK: - 列表行卡片背景样式
+
+    private var cardStyle: some View {
+        RoundedRectangle(cornerRadius: 12)
+            .fill(lm.cardBackgroundColor)
+            .shadow(color: .black.opacity(0.06), radius: 3, y: 1)
     }
 }

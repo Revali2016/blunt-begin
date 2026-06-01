@@ -35,7 +35,7 @@ struct NewSessionSheet: View {
                     Text(lm.localized("开始"))
                         .font(.appFont(.title3, useSerif: lm.useSerifFont))
                         .fontWeight(.semibold)
-                        .foregroundColor(lm.isDarkTheme ? lm.textColor : .white)
+                        .foregroundColor(lm.buttonTextColor)
                         .frame(maxWidth: .infinity)
                         .frame(height: 54)
                         .background(

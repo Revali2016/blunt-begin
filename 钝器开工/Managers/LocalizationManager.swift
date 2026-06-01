@@ -25,36 +25,33 @@ struct AppThemePreset: Identifiable {
 @Observable
 final class LocalizationManager {
     // ── 持久化属性 ──
-    var currentLanguage: String { didSet { save() } }
-    var useSerifFont: Bool = true  { didSet { save() } }
-    var themeKey: String = "warm_paper"
+    var currentLanguage: String = "zh" { didSet { save() } }
+    var useSerifFont: Bool = true     { didSet { save() } }
+    var themeKey: String = "warm_paper" { didSet { save() } }
 
-    /// 切换主题：避免 @Observable didSet 中嵌套 withMutation 导致视图不更新
+    /// 切换主题：只需更改 key，颜色自动从 computed 属性推导
     func switchTheme(to key: String) {
         guard key != themeKey else { return }
-        themeKey = key
-        updateColors()
-        save()
+        themeKey = key  // didSet 自动 save
     }
 
-    // ── 直接存储的颜色值（非 computed），确保 @Observable 追踪 ──
-    private(set) var backgroundColor: Color = Color(hex: "F3E9D2")
-    private(set) var primaryColor: Color = Color(hex: "8B7355")
-    private(set) var textColor: Color = Color(hex: "2C3E50")
-    private(set) var cardBackgroundColor: Color = .white
-    private(set) var secondaryTextColor: Color = Color(hex: "999999")
+    // ── 颜色 computed 从 themeKey，任何视图访问时自动追踪 themeKey ──
+    var backgroundColor: Color     { Self.buildColors(for: themeKey).backgroundColor }
+    var primaryColor: Color        { Self.buildColors(for: themeKey).primaryColor }
+    var textColor: Color           { Self.buildColors(for: themeKey).textColor }
+    var cardBackgroundColor: Color { Self.buildColors(for: themeKey).cardBackgroundColor }
+    var secondaryTextColor: Color  { Self.buildColors(for: themeKey).secondaryTextColor }
 
     init() {
-        // 重要：必须按此顺序初始化，因为 currentLanguage 和 useSerifFont 的 didSet 会触发 save()，
-        // save() 会将 themeKey 一起写入 UserDefaults。确保 themeKey 在最后一次 save() 之前已恢复。
+        // themeKey 必须最先设置，否则 currentLanguage 的 didSet { save() }
+        // 会把默认 themeKey 写入 UserDefaults 覆盖用户已保存的主题。
         let storedLang = UserDefaults.standard.string(forKey: "appLanguage") ?? "zh"
         let storedSerif = UserDefaults.standard.object(forKey: "useSerifFont") as? Bool ?? true
         let storedKey = UserDefaults.standard.string(forKey: "themeKey") ?? Self.warmPaperKey
 
-        self.currentLanguage = storedLang   // 1. 必须首先设（无默认值），didSet → save（themeKey 此时为默认值）
-        self.themeKey = storedKey           // 2. 无 didSet，在下次 save 前恢复正确值
-        self.useSerifFont = storedSerif     // 3. didSet → save（此时所有值均正确）
-        updateColors()                      // 4. 所有 stored property 就绪，可安全调用
+        self.themeKey = storedKey           // 先设 themeKey，无 didSet
+        self.currentLanguage = storedLang   // didSet → save（themeKey 正确）
+        self.useSerifFont = storedSerif     // didSet → save（全部正确）
     }
 
     private func save() {
@@ -62,16 +59,6 @@ final class LocalizationManager {
         ud.set(currentLanguage, forKey: "appLanguage")
         ud.set(useSerifFont, forKey: "useSerifFont")
         ud.set(themeKey, forKey: "themeKey")
-    }
-
-    // ── 颜色更新 ──
-    private func updateColors() {
-        let c = Self.buildColors(for: themeKey)
-        backgroundColor = c.backgroundColor
-        primaryColor = c.primaryColor
-        textColor = c.textColor
-        cardBackgroundColor = c.cardBackgroundColor
-        secondaryTextColor = c.secondaryTextColor
     }
 
     private static func buildColors(for key: String) -> AppThemeColors {
@@ -83,8 +70,11 @@ final class LocalizationManager {
     private static let darkThemeKeys: Set<String> = ["slate_blue", midnightKey, "teal_mist"]
     var isDarkTheme: Bool { Self.darkThemeKeys.contains(themeKey) }
 
+    /// 按钮文字色：始终与 primaryColor 形成良好对比
+    var buttonTextColor: Color { .white }
+
     // ── 主题列表 ──
-    static var allThemes: [AppThemePreset] { [warmPaper, slateBlue, sageGreen, mistBlue, midnight, tealMist] }
+    static var allThemes: [AppThemePreset] { [warmPaper, sageGreen, mistBlue, slateBlue, midnight, tealMist] }
 
     func displayName(forThemeKey key: String) -> String {
         guard let t = Self.themeMap[key] else { return key }
@@ -139,6 +129,13 @@ final class LocalizationManager {
         "雾蓝":              ["zh": "雾蓝",              "en": "Mist Blue"],
         "午夜蓝":             ["zh": "午夜蓝",             "en": "Midnight Blue"],
         "低饱和蓝绿":         ["zh": "低饱和蓝绿",         "en": "Teal Mist"],
+        "新建标签":           ["zh": "新建标签",           "en": "New Tag"],
+        "编辑标签":           ["zh": "编辑标签",           "en": "Edit Tag"],
+        "标签名称":           ["zh": "标签名称",           "en": "Tag Name"],
+        "英文名（可选）":     ["zh": "英文名（可选）",     "en": "English Name (optional)"],
+        "颜色":              ["zh": "颜色",              "en": "Color"],
+        "确定删除标签":       ["zh": "确定删除标签",       "en": "Delete tag"],
+        "关联的已完成会话不受影响": ["zh": "关联的已完成会话不受影响", "en": "Completed sessions are unaffected"],
     ]
 
     // ══════════════════════════════════════════
@@ -148,18 +145,20 @@ final class LocalizationManager {
     static let midnightKey = "midnight"
 
     // 背景色直接使用反馈附录中的精确颜色，不再使用浅色 tint
+    // 亮色主题
     private static let warmPaper = AppThemePreset(key: warmPaperKey, nameZh: "温暖纸色", nameEn: "Warm Paper", descriptionZh: "阅读舒适", descriptionEn: "Comfortable reading",
-        colors: AppThemeColors(backgroundColor: Color(hex: "F3E9D2"), primaryColor: Color(hex: "8B7355"), textColor: Color(hex: "2C3E50"), cardBackgroundColor: .white, secondaryTextColor: Color(hex: "999999")))
-    private static let slateBlue = AppThemePreset(key: "slate_blue", nameZh: "深蓝灰", nameEn: "Slate Blue", descriptionZh: "理性分析", descriptionEn: "Analytical focus",
-        colors: AppThemeColors(backgroundColor: Color(hex: "34495E"), primaryColor: Color(hex: "6B8FA3"), textColor: Color(hex: "F0F0F0"), cardBackgroundColor: Color(hex: "3D566E"), secondaryTextColor: Color(hex: "8899AA")))
+        colors: AppThemeColors(backgroundColor: Color(hex: "F3E9D2"), primaryColor: Color(hex: "8B7355"), textColor: Color(hex: "1A1A1A"), cardBackgroundColor: .white, secondaryTextColor: Color(hex: "888888")))
     private static let sageGreen = AppThemePreset(key: "sage_green", nameZh: "鼠尾草绿", nameEn: "Sage Green", descriptionZh: "抗疲劳", descriptionEn: "Anti-fatigue",
-        colors: AppThemeColors(backgroundColor: Color(hex: "A3B18A"), primaryColor: Color(hex: "5C7A4A"), textColor: Color(hex: "2C3E50"), cardBackgroundColor: .white, secondaryTextColor: Color(hex: "999999")))
+        colors: AppThemeColors(backgroundColor: Color(hex: "A3B18A"), primaryColor: Color(hex: "5C7A4A"), textColor: Color(hex: "1A1A1A"), cardBackgroundColor: .white, secondaryTextColor: Color(hex: "888888")))
     private static let mistBlue = AppThemePreset(key: "mist_blue", nameZh: "雾蓝", nameEn: "Mist Blue", descriptionZh: "创作输出", descriptionEn: "Creative output",
-        colors: AppThemeColors(backgroundColor: Color(hex: "B7C9D6"), primaryColor: Color(hex: "5A7A9A"), textColor: Color(hex: "2C3E50"), cardBackgroundColor: .white, secondaryTextColor: Color(hex: "999999")))
+        colors: AppThemeColors(backgroundColor: Color(hex: "B7C9D6"), primaryColor: Color(hex: "5A7A9A"), textColor: Color(hex: "1A1A1A"), cardBackgroundColor: .white, secondaryTextColor: Color(hex: "888888")))
+    // 深色主题 — 必须用 Color(hex:) 而非 .white，后者在 dark colorScheme 下有 bug
+    private static let slateBlue = AppThemePreset(key: "slate_blue", nameZh: "深蓝灰", nameEn: "Slate Blue", descriptionZh: "理性分析", descriptionEn: "Analytical focus",
+        colors: AppThemeColors(backgroundColor: Color(hex: "34495E"), primaryColor: Color(hex: "6B8FA3"), textColor: Color(hex: "FFFFFF"), cardBackgroundColor: Color(hex: "3D566E"), secondaryTextColor: Color(hex: "BCC8D4")))
     private static let midnight = AppThemePreset(key: midnightKey, nameZh: "午夜蓝", nameEn: "Midnight Blue", descriptionZh: "夜间沉浸", descriptionEn: "Night immersion",
-        colors: AppThemeColors(backgroundColor: Color(hex: "1E2A38"), primaryColor: Color(hex: "6B8FA3"), textColor: Color(hex: "F0F0F0"), cardBackgroundColor: Color(hex: "2A3A4A"), secondaryTextColor: Color(hex: "8899AA")))
+        colors: AppThemeColors(backgroundColor: Color(hex: "1E2A38"), primaryColor: Color(hex: "6B8FA3"), textColor: Color(hex: "FFFFFF"), cardBackgroundColor: Color(hex: "2A3A4A"), secondaryTextColor: Color(hex: "BCC8D4")))
     private static let tealMist = AppThemePreset(key: "teal_mist", nameZh: "低饱和蓝绿", nameEn: "Teal Mist", descriptionZh: "万能心流", descriptionEn: "Universal flow",
-        colors: AppThemeColors(backgroundColor: Color(hex: "52796F"), primaryColor: Color(hex: "7BAF9E"), textColor: Color(hex: "F0F0F0"), cardBackgroundColor: Color(hex: "5F8A7D"), secondaryTextColor: Color(hex: "8899AA")))
+        colors: AppThemeColors(backgroundColor: Color(hex: "52796F"), primaryColor: Color(hex: "7BAF9E"), textColor: Color(hex: "FFFFFF"), cardBackgroundColor: Color(hex: "5F8A7D"), secondaryTextColor: Color(hex: "C4D4CC")))
 
     private static let themeMap: [String: AppThemePreset] = {
         var m: [String: AppThemePreset] = [:]

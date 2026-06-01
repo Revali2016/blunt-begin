@@ -5,12 +5,18 @@ import SwiftData
 @main
 struct 钝器开工App: App {
     @State private var lm = LocalizationManager()
+    @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .environment(lm)
-                .preferredColorScheme(lm.isDarkTheme ? .dark : .light)
+            if hasSeenOnboarding {
+                ContentView()
+                    .environment(lm)
+                    .preferredColorScheme(lm.isDarkTheme ? .dark : .light)
+            } else {
+                OnboardingView()
+                    .environment(lm)
+            }
         }
         .modelContainer(for: [WorkSession.self, Tag.self])
     }

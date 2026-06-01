@@ -3,21 +3,39 @@ import SwiftUI
 // MARK: - Font 扩展：支持中英文衬线体
 
 extension Font {
-    /// 衬线字体名称（宋体-简），iOS 内置
-    private static let serifFamily = "Songti SC"
+    /// 衬线字体查找：中文衬线优先 → 英文衬线兜底 → 系统字体
+    /// 使用 UIFont.familyNames 检测（比 UIFont(name:size:) 更可靠适配中文字体名）
+    private static let serifFamily: String = {
+        let available = Set(UIFont.familyNames)
+
+        // 中文衬线优先
+        for family in ["Songti SC", "STSong", "Songti TC"] {
+            if available.contains(family),
+               let name = UIFont.fontNames(forFamilyName: family).first {
+                print("[FontHelper] ✅ 衬线字体: \(family) → \(name)")
+                return name
+            }
+        }
+
+        // 英文衬线兜底
+        for family in ["Times New Roman", "Georgia", "Palatino"] {
+            if available.contains(family),
+               let name = UIFont.fontNames(forFamilyName: family).first {
+                print("[FontHelper] ⚠️ 无中文衬线，使用英文衬线: \(family) → \(name)")
+                return name
+            }
+        }
+
+        // 最终兜底：系统字体（中文无衬线效果）
+        print("[FontHelper] ❌ 无可用衬线字体，回退系统字体")
+        return UIFont.systemFont(ofSize: 17).fontName
+    }()
 
     /// 返回适配当前语言与衬线偏好的字体（Dynamic Type）
     static func appFont(_ style: Font.TextStyle = .body, useSerif: Bool) -> Font {
         if useSerif {
-            let textStyle = Self.uiTextStyle(for: style)
-            let baseSize = UIFont.preferredFont(forTextStyle: textStyle).pointSize
-            // 使用 UIFont 创建宋体，支持 Dynamic Type 缩放
-            if let uiFont = UIFont(name: serifFamily, size: baseSize) {
-                let scaledFont = UIFontMetrics(forTextStyle: textStyle).scaledFont(for: uiFont)
-                return Font(scaledFont)
-            }
-            // fallback：若 Songti SC 不可用，使用系统衬线设计
-            return .system(style, design: .serif)
+            let baseSize = UIFont.preferredFont(forTextStyle: Self.uiTextStyle(for: style)).pointSize
+            return .custom(serifFamily, size: baseSize, relativeTo: style)
         }
         return .system(style, design: .default)
     }
@@ -25,15 +43,7 @@ extension Font {
     /// 自定义字号版本（固定字号）
     static func appFont(size: CGFloat, weight: Font.Weight = .regular, useSerif: Bool) -> Font {
         if useSerif {
-            // 使用 UIFont + 字体描述符添加 weight trait，
-            // 避免 .custom().weight() 链式调用在缺少对应 weight 变体时回退到系统字体
-            if let uiFont = UIFont(name: serifFamily, size: size) {
-                let descriptor = uiFont.fontDescriptor.addingAttributes([
-                    .traits: [UIFontDescriptor.TraitKey.weight: weight.uiFontWeight]
-                ])
-                return Font(UIFont(descriptor: descriptor, size: size))
-            }
-            return .system(size: size, weight: weight, design: .serif)
+            return .custom(serifFamily, fixedSize: size)
         }
         return .system(size: size, weight: weight, design: .default)
     }
@@ -57,29 +67,7 @@ extension Font {
     }
 }
 
-// MARK: - Font.Weight → UIFont.Weight 映射
-
-private extension Font.Weight {
-    var uiFontWeight: UIFont.Weight {
-        switch self {
-        case .ultraLight: return .ultraLight
-        case .thin:       return .thin
-        case .light:      return .light
-        case .regular:    return .regular
-        case .medium:     return .medium
-        case .semibold:   return .semibold
-        case .bold:       return .bold
-        case .heavy:      return .heavy
-        case .black:      return .black
-        default:          return .regular
-        }
-    }
-}
-
 // MARK: - View 扩展：便捷衬线体修饰器
-// 注意：.fontDesign(.serif) 只影响拉丁字符，中文衬线需显式指定 Songti SC。
-// 所有视图应优先使用 Font.appFont(style:useSerif:) 或 Font.appFont(size:weight:useSerif:)，
-// 该便捷修饰器仅作为 body 层级后备。
 
 extension View {
     var appFont: some View {

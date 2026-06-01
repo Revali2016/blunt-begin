@@ -16,6 +16,9 @@ struct ActiveSessionView: View {
     @State private var totalPausedDuration: TimeInterval = 0
     @State private var showCompleteSheet = false
 
+    @AppStorage("bluntStreak") private var bluntStreak = 0
+    @AppStorage("lastCompletionDate") private var lastCompletionDate = 0.0
+
     // 每秒刷新的计时器
     private let timer = Timer.publish(every: 1, tolerance: 0.5, on: .main, in: .common).autoconnect()
 
@@ -72,7 +75,7 @@ struct ActiveSessionView: View {
                         Text(lm.localized("完成"))
                             .font(.appFont(.title3, useSerif: lm.useSerifFont))
                             .fontWeight(.semibold)
-                            .foregroundColor(lm.isDarkTheme ? lm.textColor : .white)
+                            .foregroundColor(lm.buttonTextColor)
                             .frame(width: 140, height: 50)
                             .background(lm.primaryColor)
                             .clipShape(RoundedRectangle(cornerRadius: 14))
@@ -90,10 +93,12 @@ struct ActiveSessionView: View {
         }
         .sheet(isPresented: $showCompleteSheet) {
             CompleteSessionSheet(
-                onComplete: { tagName in
+                onComplete: { tagName, note in
                     session.endTime = Date()
                     session.tagName = tagName
+                    session.note = note
                     try? modelContext.save()
+                    updateStreak()
                 },
                 onContinue: {
                     pendingNewSession = true
@@ -115,6 +120,25 @@ struct ActiveSessionView: View {
             pauseStartTime = nil
         }
         isPaused = false
+    }
+
+    // MARK: - 钝器值
+
+    private func updateStreak() {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        let lastDate = Date(timeIntervalSinceReferenceDate: lastCompletionDate)
+        let lastDay = calendar.startOfDay(for: lastDate)
+
+        if lastDay == today {
+            return  // 今天已完成过，不增加
+        }
+        if lastDay == calendar.date(byAdding: .day, value: -1, to: today) {
+            bluntStreak += 1  // 连续
+        } else {
+            bluntStreak = 1   // 中断
+        }
+        lastCompletionDate = today.timeIntervalSinceReferenceDate
     }
 
     // MARK: - 时间格式化

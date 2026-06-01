@@ -8,6 +8,8 @@ struct HistoryView: View {
 
     @Query(sort: \WorkSession.startTime, order: .reverse) private var allSessions: [WorkSession]
 
+    @State private var expandedNoteID: UUID?
+
     // 仅已完成的会话
     private var completed: [WorkSession] {
         allSessions.filter { $0.endTime != nil }
@@ -112,31 +114,56 @@ struct HistoryView: View {
     // MARK: - 单条会话行
 
     private func sessionRow(_ session: WorkSession) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(session.title)
-                    .font(.appFont(.body, useSerif: lm.useSerifFont))
-                    .foregroundColor(lm.textColor)
-                Text(formatTime(session.startTime))
+        let hasNote = !(session.note?.trimmingCharacters(in: .whitespaces) ?? "").isEmpty
+        let isExpanded = expandedNoteID == session.id
+
+        return VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(session.title)
+                        .font(.appFont(.body, useSerif: lm.useSerifFont))
+                        .foregroundColor(lm.textColor)
+                    Text(formatTime(session.startTime))
+                        .font(.appFont(.caption, useSerif: lm.useSerifFont))
+                        .foregroundColor(lm.secondaryTextColor)
+                }
+                Spacer()
+                if hasNote {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            expandedNoteID = isExpanded ? nil : session.id
+                        }
+                    } label: {
+                        Text("💬")
+                            .font(.system(size: 16))
+                    }
+                    .buttonStyle(.plain)
+                }
+                if let tag = session.tagName {
+                    Text(tag)
+                        .font(.appFont(.caption2, useSerif: lm.useSerifFont))
+                        .foregroundColor(lm.primaryColor)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(lm.primaryColor.opacity(0.1))
+                        .clipShape(Capsule())
+                }
+                Text(formatDuration(session.duration))
+                    .font(.appFont(.caption, useSerif: lm.useSerifFont))
+                    .foregroundColor(lm.primaryColor)
+                    .frame(width: 56, alignment: .trailing)
+            }
+            .padding(.vertical, 2)
+
+            // 展开备注
+            if isExpanded, let note = session.note {
+                Text(note)
                     .font(.appFont(.caption, useSerif: lm.useSerifFont))
                     .foregroundColor(lm.secondaryTextColor)
+                    .padding(.top, 6)
+                    .padding(.bottom, 4)
             }
-            Spacer()
-            if let tag = session.tagName {
-                Text(tag)
-                    .font(.appFont(.caption2, useSerif: lm.useSerifFont))
-                    .foregroundColor(lm.primaryColor)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 2)
-                    .background(lm.primaryColor.opacity(0.1))
-                    .clipShape(Capsule())
-            }
-            Text(formatDuration(session.duration))
-                .font(.appFont(.caption, useSerif: lm.useSerifFont))
-                .foregroundColor(lm.primaryColor)
-                .frame(width: 56, alignment: .trailing)
         }
-        .padding(.vertical, 2)
     }
 
     // MARK: - 格式化工具
