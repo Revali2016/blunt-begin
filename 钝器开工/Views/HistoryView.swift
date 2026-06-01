@@ -10,6 +10,8 @@ struct HistoryView: View {
 
     @State private var expandedNoteID: UUID?
 
+    @Environment(\.modelContext) private var modelContext
+
     // 仅已完成的会话
     private var completed: [WorkSession] {
         allSessions.filter { $0.endTime != nil }
@@ -152,6 +154,20 @@ struct HistoryView: View {
                     .font(.appFont(.caption, useSerif: lm.useSerifFont))
                     .foregroundColor(lm.primaryColor)
                     .frame(width: 56, alignment: .trailing)
+
+                // 复工按钮
+                Button {
+                    resumeSession(session)
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.caption)
+                        .fontWeight(.semibold)
+                        .foregroundColor(lm.primaryColor)
+                        .padding(6)
+                        .background(lm.primaryColor.opacity(0.1))
+                        .clipShape(Circle())
+                }
+                .buttonStyle(.plain)
             }
             .padding(.vertical, 2)
 
@@ -164,6 +180,15 @@ struct HistoryView: View {
                     .padding(.bottom, 4)
             }
         }
+    }
+
+    // MARK: - 复工
+
+    private func resumeSession(_ session: WorkSession) {
+        let completed = session.duration
+        session.startTime = Date().addingTimeInterval(-completed)
+        session.endTime = nil
+        try? modelContext.save()
     }
 
     // MARK: - 格式化工具

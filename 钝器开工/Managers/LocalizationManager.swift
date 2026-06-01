@@ -90,7 +90,7 @@ final class LocalizationManager {
     // MARK: - 中英文字符串
     // ══════════════════════════════════════════
     private static let dict: [String: [String: String]] = [
-        "开工":              ["zh": "开工",              "en": "Start"],
+        "开始":              ["zh": "开始",              "en": "Start"],
         "在做什么？":         ["zh": "在做什么？",         "en": "What are you working on?"],
         "开始":              ["zh": "开始",              "en": "Begin"],
         "完成":              ["zh": "完成",              "en": "Done"],

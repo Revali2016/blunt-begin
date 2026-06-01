@@ -51,7 +51,7 @@ struct NewSessionSheet: View {
                 Spacer()
             }
             .background(lm.backgroundColor)
-            .navigationTitle(lm.localized("开工"))
+            .navigationTitle(lm.localized("开始"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {

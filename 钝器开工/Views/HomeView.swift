@@ -82,7 +82,7 @@ struct HomeView: View {
                 Button {
                     showNewSession = true
                 } label: {
-                    Text(lm.localized("开工"))
+                    Text(lm.localized("开始"))
                         .font(.appFont(size: 48, weight: .bold, useSerif: lm.useSerifFont))
                         .foregroundColor(lm.buttonTextColor)
                         .frame(maxWidth: .infinity)

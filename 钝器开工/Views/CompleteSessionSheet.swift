@@ -14,7 +14,6 @@ struct CompleteSessionSheet: View {
 
     @State private var selectedTag: String? = nil
     @State private var note = ""
-    @State private var wisdom: String = Self.wisdomQuotes.randomElement()!
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 4)
 
@@ -131,30 +130,13 @@ struct CompleteSessionSheet: View {
                             .font(.appFont(.body, useSerif: lm.useSerifFont))
                             .foregroundColor(lm.secondaryTextColor)
                     }
-
-                    Text(wisdom)
-                        .font(.appFont(.caption, useSerif: lm.useSerifFont))
-                        .foregroundColor(lm.primaryColor.opacity(0.7))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 24)
-                        .padding(.bottom, 20)
+                    .padding(.bottom, 24)
                 }
                 .padding(.top, 8)
             }
             .background(lm.backgroundColor)
         }
     }
-
-    /// 心法池：每次弹出随机选一条
-    private static let wisdomQuotes = [
-        "慢在准备，败在完美",
-        "快在行动，成在迭代",
-        "完成永远优于完美",
-        "钝器是开局的勇气，磨刀是长期的实力",
-        "万事不求开局精，只求日日有精进",
-        "粗糙开局 → 暴露问题 → 针对性优化 → 趋于完美",
-        "没有行动，就没有真正的优化方向",
-    ]
 
     private func folderName(_ folder: TagFolder) -> String {
         lm.currentLanguage == "zh" ? folder.name : folder.nameEn
