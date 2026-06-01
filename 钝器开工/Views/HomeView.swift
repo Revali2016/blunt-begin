@@ -156,7 +156,7 @@ struct HomeView: View {
                 } label: {
                     VStack(spacing: 2) {
                         Image(systemName: def.icon)
-                            .font(.system(size: 16, weight: selectedTab == def.tag ? .semibold : .regular))
+                            .font(.system(size: 18, weight: selectedTab == def.tag ? .semibold : .regular))
                             .symbolVariant(selectedTab == def.tag ? .fill : .none)
                             .symbolRenderingMode(.hierarchical)
                         Text(lm.localized(def.key))
@@ -164,28 +164,29 @@ struct HomeView: View {
                             .fontWeight(selectedTab == def.tag ? .semibold : .regular)
                     }
                     .foregroundColor(selectedTab == def.tag ? .primary : .secondary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .buttonStyle(.plain)
                 .background(
                     Group {
                         if selectedTab == def.tag {
-                            RoundedRectangle(cornerRadius: 10)
+                            RoundedRectangle(cornerRadius: 16)
                                 .fill(.regularMaterial)
-                                .shadow(color: .black.opacity(0.12), radius: 3, x: 0, y: 1)
+                                .shadow(color: .black.opacity(0.15), radius: 4, x: 0, y: 2)
                                 .matchedGeometryEffect(id: "tab_bg", in: tabAnimation)
                         }
                     }
                 )
+                .contentShape(Rectangle())
             }
         }
-        .padding(3)
+        .padding(4)
         .background(.ultraThinMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .shadow(color: .black.opacity(0.1), radius: 8, y: 3)
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
+        .frame(height: 60)
     }
 }
 
