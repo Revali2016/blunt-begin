@@ -156,30 +156,35 @@ struct HomeView: View {
                 } label: {
                     VStack(spacing: 2) {
                         Image(systemName: def.icon)
-                            .font(.system(size: 15))
+                            .font(.system(size: 16, weight: selectedTab == def.tag ? .semibold : .regular))
+                            .symbolVariant(selectedTab == def.tag ? .fill : .none)
+                            .symbolRenderingMode(.hierarchical)
                         Text(lm.localized(def.key))
                             .font(.appFont(.caption2, useSerif: lm.useSerifFont))
+                            .fontWeight(selectedTab == def.tag ? .semibold : .regular)
                     }
                     .foregroundColor(selectedTab == def.tag ? .primary : .secondary)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .padding(2)
+                    .padding(.vertical, 10)
                 }
+                .buttonStyle(.plain)
                 .background(
                     Group {
                         if selectedTab == def.tag {
-                            RoundedRectangle(cornerRadius: 8)
+                            RoundedRectangle(cornerRadius: 10)
                                 .fill(.regularMaterial)
+                                .shadow(color: .black.opacity(0.12), radius: 3, x: 0, y: 1)
                                 .matchedGeometryEffect(id: "tab_bg", in: tabAnimation)
                         }
                     }
                 )
             }
         }
-        .padding(2)
+        .padding(3)
         .background(.ultraThinMaterial)
         .clipShape(RoundedRectangle(cornerRadius: 12))
-        .padding(.horizontal, 16)
+        .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
+        .padding(.horizontal, 12)
         .padding(.bottom, 8)
     }
 }
