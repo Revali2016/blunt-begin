@@ -45,25 +45,18 @@ enum SeedData {
 
     /// 在标签表为空时写入预设数据（标签夹 → 标签）
     static func seedIfNeeded(modelContext: ModelContext) {
-        // 清理遗留标签：定向越野（此前已从预设移除）
-        let allExistingTags = try? modelContext.fetch(FetchDescriptor<Tag>())
-        if let oldTags = allExistingTags?.filter({ $0.name == "定向越野" }), !oldTags.isEmpty {
-            for tag in oldTags { modelContext.delete(tag) }
-            try? modelContext.save()
-        }
-
         // 检查是否已 seed（看是否有标签夹）
         let folderCount = (try? modelContext.fetchCount(FetchDescriptor<TagFolder>())) ?? 0
         guard folderCount == 0 else { return }
 
-        // 迁移旧数据：删除所有旧标签（升级到标签夹版本时）
-        if let existingTags = try? modelContext.fetch(FetchDescriptor<Tag>()),
-           !existingTags.isEmpty {
-            for tag in existingTags { modelContext.delete(tag) }
+        // 清理遗留标签：定向越野（此前已从预设移除）
+        if let oldTags = try? modelContext.fetch(FetchDescriptor<Tag>()),
+           let target = oldTags.first(where: { $0.name == "定向越野" }) {
+            modelContext.delete(target)
+            try? modelContext.save()
         }
-        try? modelContext.save()
 
-        // 1) 插入标签夹
+        // 插入标签夹
         var folderIDs: [UUID] = []
         for item in presetFolders {
             let folder = TagFolder(
@@ -77,7 +70,7 @@ enum SeedData {
         }
         try? modelContext.save()
 
-        // 2) 插入标签（引用标签夹 ID）
+        // 插入标签（引用标签夹 ID）
         for item in presetTags {
             let tag = Tag(
                 name: item.name,
