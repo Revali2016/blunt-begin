@@ -92,7 +92,6 @@ final class LocalizationManager {
     private static let dict: [String: [String: String]] = [
         "开始":              ["zh": "开始",              "en": "Start"],
         "在做什么？":         ["zh": "在做什么？",         "en": "What are you working on?"],
-        "开始":              ["zh": "开始",              "en": "Begin"],
         "完成":              ["zh": "完成",              "en": "Done"],
         "暂停":              ["zh": "暂停",              "en": "Pause"],
         "继续":              ["zh": "继续",              "en": "Resume"],
@@ -136,6 +135,7 @@ final class LocalizationManager {
         "颜色":              ["zh": "颜色",              "en": "Color"],
         "确定删除标签":       ["zh": "确定删除标签",       "en": "Delete tag"],
         "关联的已完成会话不受影响": ["zh": "关联的已完成会话不受影响", "en": "Completed sessions are unaffected"],
+        "回顾":              ["zh": "回顾",              "en": "Review"],
     ]
 
     // ══════════════════════════════════════════
@@ -147,11 +147,11 @@ final class LocalizationManager {
     // 背景色直接使用反馈附录中的精确颜色，不再使用浅色 tint
     // 亮色主题
     private static let warmPaper = AppThemePreset(key: warmPaperKey, nameZh: "温暖纸色", nameEn: "Warm Paper", descriptionZh: "阅读舒适", descriptionEn: "Comfortable reading",
-        colors: AppThemeColors(backgroundColor: Color(hex: "F3E9D2"), primaryColor: Color(hex: "8B7355"), textColor: Color(hex: "1A1A1A"), cardBackgroundColor: .white, secondaryTextColor: Color(hex: "888888")))
+        colors: AppThemeColors(backgroundColor: Color(hex: "F3E9D2"), primaryColor: Color(hex: "8B7355"), textColor: Color(hex: "1A1A1A"), cardBackgroundColor: Color(hex: "F8F3E6"), secondaryTextColor: Color(hex: "888888")))
     private static let sageGreen = AppThemePreset(key: "sage_green", nameZh: "鼠尾草绿", nameEn: "Sage Green", descriptionZh: "抗疲劳", descriptionEn: "Anti-fatigue",
-        colors: AppThemeColors(backgroundColor: Color(hex: "A3B18A"), primaryColor: Color(hex: "5C7A4A"), textColor: Color(hex: "1A1A1A"), cardBackgroundColor: .white, secondaryTextColor: Color(hex: "888888")))
+        colors: AppThemeColors(backgroundColor: Color(hex: "A3B18A"), primaryColor: Color(hex: "5C7A4A"), textColor: Color(hex: "1A1A1A"), cardBackgroundColor: Color(hex: "F0F3EB"), secondaryTextColor: Color(hex: "888888")))
     private static let mistBlue = AppThemePreset(key: "mist_blue", nameZh: "雾蓝", nameEn: "Mist Blue", descriptionZh: "创作输出", descriptionEn: "Creative output",
-        colors: AppThemeColors(backgroundColor: Color(hex: "B7C9D6"), primaryColor: Color(hex: "5A7A9A"), textColor: Color(hex: "1A1A1A"), cardBackgroundColor: .white, secondaryTextColor: Color(hex: "888888")))
+        colors: AppThemeColors(backgroundColor: Color(hex: "B7C9D6"), primaryColor: Color(hex: "5A7A9A"), textColor: Color(hex: "1A1A1A"), cardBackgroundColor: Color(hex: "EDF2F5"), secondaryTextColor: Color(hex: "888888")))
     // 深色主题 — 必须用 Color(hex:) 而非 .white，后者在 dark colorScheme 下有 bug
     private static let slateBlue = AppThemePreset(key: "slate_blue", nameZh: "深蓝灰", nameEn: "Slate Blue", descriptionZh: "理性分析", descriptionEn: "Analytical focus",
         colors: AppThemeColors(backgroundColor: Color(hex: "34495E"), primaryColor: Color(hex: "6B8FA3"), textColor: Color(hex: "FFFFFF"), cardBackgroundColor: Color(hex: "3D566E"), secondaryTextColor: Color(hex: "BCC8D4")))
