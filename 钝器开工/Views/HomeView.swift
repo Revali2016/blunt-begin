@@ -170,7 +170,7 @@ struct HomeView: View {
                 .background(
                     Group {
                         if selectedTab == def.tag {
-                            RoundedRectangle(cornerRadius: 16)
+                            RoundedRectangle(cornerRadius: 24)
                                 .fill(.regularMaterial)
                                 .shadow(color: .black.opacity(0.15), radius: 4, x: 0, y: 2)
                                 .matchedGeometryEffect(id: "tab_bg", in: tabAnimation)
@@ -182,7 +182,7 @@ struct HomeView: View {
         }
         .padding(4)
         .background(.ultraThinMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .clipShape(RoundedRectangle(cornerRadius: 28))
         .shadow(color: .black.opacity(0.1), radius: 8, y: 3)
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
