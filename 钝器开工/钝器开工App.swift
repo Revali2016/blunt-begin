@@ -18,6 +18,6 @@ struct 钝器开工App: App {
                     .environment(lm)
             }
         }
-        .modelContainer(for: [WorkSession.self, Tag.self])
+        .modelContainer(for: [WorkSession.self, Tag.self, TagFolder.self])
     }
 }

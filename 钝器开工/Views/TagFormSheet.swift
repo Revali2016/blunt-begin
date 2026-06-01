@@ -14,6 +14,7 @@ struct TagFormSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     let mode: TagFormMode
+    let allFolders: [TagFolder]
 
     // 预设 12 色（不含 #）
     private static let colorOptions: [(hex: String, nameZh: String)] = [
@@ -27,22 +28,26 @@ struct TagFormSheet: View {
     @State private var name: String
     @State private var nameEn: String
     @State private var selectedColor: String
+    @State private var selectedFolderId: UUID?
 
     @Query(sort: \Tag.sortOrder) private var allTags: [Tag]
 
     // MARK: - Init
 
-    init(mode: TagFormMode) {
+    init(mode: TagFormMode, allFolders: [TagFolder]) {
         self.mode = mode
+        self.allFolders = allFolders
         switch mode {
         case .create:
             _name = State(initialValue: "")
             _nameEn = State(initialValue: "")
             _selectedColor = State(initialValue: Self.colorOptions.first!.hex)
+            _selectedFolderId = State(initialValue: allFolders.first?.id)
         case .edit(let tag):
             _name = State(initialValue: tag.name)
             _nameEn = State(initialValue: tag.nameEn)
             _selectedColor = State(initialValue: tag.color)
+            _selectedFolderId = State(initialValue: tag.folderId)
         }
     }
 
@@ -50,98 +55,133 @@ struct TagFormSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 24) {
-                // ── 名称（必填）──
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(lm.localized("标签名称"))
-                        .font(.appFont(.subheadline, useSerif: lm.useSerifFont))
-                        .foregroundColor(lm.secondaryTextColor)
+            ScrollView {
+                VStack(spacing: 24) {
+                    // ── 名称（必填）──
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(lm.localized("标签名称"))
+                            .font(.appFont(.subheadline, useSerif: lm.useSerifFont))
+                            .foregroundColor(lm.secondaryTextColor)
 
-                    TextField(lm.localized("标签名称"), text: $name)
-                        .font(.appFont(.body, useSerif: lm.useSerifFont))
-                        .textFieldStyle(.plain)
-                        .padding()
-                        .background(lm.cardBackgroundColor)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                }
-                .padding(.horizontal, 20)
-
-                // ── 英文名（可选）──
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(lm.localized("英文名（可选）"))
-                        .font(.appFont(.subheadline, useSerif: lm.useSerifFont))
-                        .foregroundColor(lm.secondaryTextColor)
-
-                    TextField(lm.localized("英文名（可选）"), text: $nameEn)
-                        .font(.appFont(.body, useSerif: lm.useSerifFont))
-                        .textFieldStyle(.plain)
-                        .padding()
-                        .background(lm.cardBackgroundColor)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                }
-                .padding(.horizontal, 20)
-
-                // ── 颜色选择器 ──
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(lm.localized("颜色"))
-                        .font(.appFont(.subheadline, useSerif: lm.useSerifFont))
-                        .foregroundColor(lm.secondaryTextColor)
-                        .padding(.horizontal, 20)
-
-                    LazyVGrid(columns: columns, spacing: 10) {
-                        ForEach(Self.colorOptions, id: \.hex) { option in
-                            Button {
-                                selectedColor = option.hex
-                            } label: {
-                                Circle()
-                                    .fill(Color(hex: option.hex))
-                                    .frame(width: 44, height: 44)
-                                    .overlay(
-                                        selectedColor == option.hex
-                                            ? Image(systemName: "checkmark")
-                                                .font(.system(size: 16, weight: .bold))
-                                                .foregroundColor(.contrastingText(forHex: option.hex))
-                                            : nil
-                                    )
-                                    .overlay(
-                                        Circle()
-                                            .stroke(
-                                                selectedColor == option.hex
-                                                    ? lm.primaryColor
-                                                    : Color.clear,
-                                                lineWidth: 2.5
-                                            )
-                                            .frame(width: 52, height: 52)
-                                    )
-                            }
-                            .frame(width: 52, height: 52)
-                        }
+                        TextField(lm.localized("标签名称"), text: $name)
+                            .font(.appFont(.body, useSerif: lm.useSerifFont))
+                            .textFieldStyle(.plain)
+                            .padding()
+                            .background(lm.cardBackgroundColor)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
                     }
                     .padding(.horizontal, 20)
-                }
 
-                Spacer()
+                    // ── 英文名（可选）──
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(lm.localized("英文名（可选）"))
+                            .font(.appFont(.subheadline, useSerif: lm.useSerifFont))
+                            .foregroundColor(lm.secondaryTextColor)
 
-                // ── 保存按钮 ──
-                Button {
-                    save()
-                } label: {
-                    Text(lm.localized("保存"))
-                        .font(.appFont(.title3, useSerif: lm.useSerifFont))
-                        .fontWeight(.semibold)
-                        .foregroundColor(lm.buttonTextColor)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 54)
-                        .background(
-                            name.trimmingCharacters(in: .whitespaces).isEmpty
-                                ? Color.gray
-                                : lm.primaryColor
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        TextField(lm.localized("英文名（可选）"), text: $nameEn)
+                            .font(.appFont(.body, useSerif: lm.useSerifFont))
+                            .textFieldStyle(.plain)
+                            .padding()
+                            .background(lm.cardBackgroundColor)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                    .padding(.horizontal, 20)
+
+                    // ── 标签夹 ──
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("标签夹")
+                            .font(.appFont(.subheadline, useSerif: lm.useSerifFont))
+                            .foregroundColor(lm.secondaryTextColor)
+                            .padding(.horizontal, 20)
+
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(allFolders) { folder in
+                                    Button {
+                                        selectedFolderId = folder.id
+                                    } label: {
+                                        Text(folderDisplayName(folder))
+                                            .font(.appFont(.subheadline, useSerif: lm.useSerifFont))
+                                            .foregroundColor(
+                                                selectedFolderId == folder.id
+                                                    ? .white
+                                                    : lm.textColor
+                                            )
+                                            .padding(.horizontal, 14)
+                                            .padding(.vertical, 8)
+                                            .background(
+                                                selectedFolderId == folder.id
+                                                    ? lm.primaryColor
+                                                    : lm.cardBackgroundColor
+                                            )
+                                            .clipShape(Capsule())
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, 20)
+                        }
+                    }
+
+                    // ── 颜色选择器 ──
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(lm.localized("颜色"))
+                            .font(.appFont(.subheadline, useSerif: lm.useSerifFont))
+                            .foregroundColor(lm.secondaryTextColor)
+                            .padding(.horizontal, 20)
+
+                        LazyVGrid(columns: columns, spacing: 10) {
+                            ForEach(Self.colorOptions, id: \.hex) { option in
+                                Button {
+                                    selectedColor = option.hex
+                                } label: {
+                                    Circle()
+                                        .fill(Color(hex: option.hex))
+                                        .frame(width: 44, height: 44)
+                                        .overlay(
+                                            selectedColor == option.hex
+                                                ? Image(systemName: "checkmark")
+                                                    .font(.system(size: 16, weight: .bold))
+                                                    .foregroundColor(.contrastingText(forHex: option.hex))
+                                                : nil
+                                        )
+                                        .overlay(
+                                            Circle()
+                                                .stroke(
+                                                    selectedColor == option.hex
+                                                        ? lm.primaryColor
+                                                        : Color.clear,
+                                                    lineWidth: 2.5
+                                                )
+                                                .frame(width: 52, height: 52)
+                                        )
+                                }
+                                .frame(width: 52, height: 52)
+                            }
+                        }
+                        .padding(.horizontal, 20)
+                    }
+
+                    // ── 保存按钮 ──
+                    Button {
+                        save()
+                    } label: {
+                        Text(lm.localized("保存"))
+                            .font(.appFont(.title3, useSerif: lm.useSerifFont))
+                            .fontWeight(.semibold)
+                            .foregroundColor(lm.buttonTextColor)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 54)
+                            .background(
+                                name.trimmingCharacters(in: .whitespaces).isEmpty
+                                    ? Color.gray
+                                    : lm.primaryColor
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                    }
+                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .padding(.horizontal, 20)
                 }
-                .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 20)
+                .padding(.vertical, 24)
             }
             .background(lm.backgroundColor)
             .navigationTitle(navTitle)
@@ -156,6 +196,10 @@ struct TagFormSheet: View {
     }
 
     // MARK: - Helpers
+
+    private func folderDisplayName(_ folder: TagFolder) -> String {
+        lm.currentLanguage == "zh" ? folder.name : folder.nameEn
+    }
 
     private var navTitle: String {
         switch mode {
@@ -174,13 +218,14 @@ struct TagFormSheet: View {
 
         switch mode {
         case .create:
-            let maxOrder = (allTags.map(\.sortOrder).max() ?? 0) + 1
+            let maxOrder = (allTags.filter { $0.folderId == selectedFolderId }.map(\.sortOrder).max() ?? -1) + 1
             let tag = Tag(
                 name: trimmedName,
                 nameEn: trimmedNameEn.isEmpty ? trimmedName : trimmedNameEn,
                 color: selectedColor,
                 sortOrder: maxOrder,
-                isPreset: false
+                isPreset: false,
+                folderId: selectedFolderId
             )
             modelContext.insert(tag)
 
@@ -188,6 +233,7 @@ struct TagFormSheet: View {
             tag.name = trimmedName
             tag.nameEn = trimmedNameEn.isEmpty ? trimmedName : trimmedNameEn
             tag.color = selectedColor
+            tag.folderId = selectedFolderId
         }
 
         try? modelContext.save()

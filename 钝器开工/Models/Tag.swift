@@ -10,13 +10,15 @@ final class Tag {
     var color: String        // hex 颜色值，不含 #
     var sortOrder: Int       // 排序权重，越小越靠前
     var isPreset: Bool       // 是否预设标签（预设不可删除）
+    var folderId: UUID?      // 所属标签夹 id，nil 表示未归类
 
-    init(name: String, nameEn: String, color: String, sortOrder: Int, isPreset: Bool) {
+    init(name: String, nameEn: String, color: String, sortOrder: Int, isPreset: Bool, folderId: UUID? = nil) {
         self.id = UUID()
         self.name = name
         self.nameEn = nameEn
         self.color = color
         self.sortOrder = sortOrder
         self.isPreset = isPreset
+        self.folderId = folderId
     }
 }
