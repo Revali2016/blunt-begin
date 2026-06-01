@@ -43,15 +43,6 @@ struct HomeView: View {
         return "钝器值"
     }
 
-    // MARK: - 标签页
-
-    private let tabItems: [(icon: String, key: String, tag: Int)] = [
-        ("house",       "开始", 0),
-        ("chart.bar.xaxis", "回顾", 1),
-        ("clock.arrow.circlepath", "历史", 2),
-        ("gearshape",   "设置", 3),
-    ]
-
     var body: some View {
         ZStack {
             lm.backgroundColor.ignoresSafeArea()
@@ -148,27 +139,16 @@ struct HomeView: View {
     // MARK: - 底部标签栏
 
     private var tabBarView: some View {
-        HStack(spacing: 0) {
-            ForEach(tabItems, id: \.tag) { item in
-                Button {
-                    selectedTab = item.tag
-                } label: {
-                    VStack(spacing: 3) {
-                        Image(systemName: item.icon)
-                            .font(.system(size: 18))
-                        Text(lm.localized(item.key))
-                            .font(.appFont(.caption2, useSerif: lm.useSerifFont))
-                    }
-                    .foregroundColor(selectedTab == item.tag ? lm.primaryColor : lm.secondaryTextColor)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
-                }
-            }
+        Picker("", selection: $selectedTab) {
+            Label(lm.localized("开始"), systemImage: "house").tag(0)
+            Label(lm.localized("回顾"), systemImage: "chart.bar.xaxis").tag(1)
+            Label(lm.localized("历史"), systemImage: "clock.arrow.circlepath").tag(2)
+            Label(lm.localized("设置"), systemImage: "gearshape").tag(3)
         }
-        .padding(.horizontal, 8)
-        .padding(.top, 4)
+        .pickerStyle(.segmented)
+        .controlSize(.large)
+        .padding(.horizontal, 16)
         .padding(.bottom, 8)
-        .background(lm.cardBackgroundColor.opacity(0.95))
     }
 }
 
