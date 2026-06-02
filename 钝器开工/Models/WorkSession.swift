@@ -11,6 +11,7 @@ final class WorkSession {
     var tagName: String?     // nil 表示未归类
     var note: String?
     var createdAt: Date
+    var wasResumed: Bool = false  // 标记是否通过复工启动（用于跳过标签选择）
 
     /// 计算时长：已完成的用 endTime - startTime，进行中的用当前时间
     var duration: TimeInterval {
@@ -28,5 +29,6 @@ final class WorkSession {
         self.tagName = nil
         self.note = nil
         self.createdAt = Date()
+        self.wasResumed = false
     }
 }

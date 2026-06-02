@@ -1,13 +1,12 @@
 import SwiftUI
-import SwiftData
 
-/// 开工弹窗：输入任务名 → 创建会话 → 进入专注模式
+/// 开工弹窗：纯 UI 组件，用户确认后通过回调传递任务名
 struct NewSessionSheet: View {
     @Environment(LocalizationManager.self) var lm
-    @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
     @State private var title = ""
+    let onStart: (String) -> Void
 
     var body: some View {
         NavigationStack {
@@ -27,9 +26,8 @@ struct NewSessionSheet: View {
 
                 // 开始按钮 — 输入为空时禁用
                 Button {
-                    let session = WorkSession(title: title.trimmingCharacters(in: .whitespaces))
-                    modelContext.insert(session)
-                    try? modelContext.save()
+                    let t = title.trimmingCharacters(in: .whitespaces)
+                    onStart(t)
                     dismiss()
                 } label: {
                     Text(lm.localized("开始"))

@@ -18,6 +18,7 @@ struct HomeView: View {
     @AppStorage("bluntStreak") private var bluntStreak = 0
 
     @Binding var pendingNewSession: Bool
+    let onSessionCreated: (() -> Void)?
 
     // 今日已完成会话，按时间倒序
     private var todaySessions: [WorkSession] {
@@ -53,8 +54,8 @@ struct HomeView: View {
                 Group {
                     switch selectedTab {
                     case 0: startTab
-                    case 1: DailyReviewView()
-                    case 2: HistoryView()
+                    case 1: PlanView()
+                    case 2: ReviewView(onSessionResumed: onSessionCreated)
                     case 3: SettingsView()
                     default: startTab
                     }
@@ -64,7 +65,11 @@ struct HomeView: View {
                 tabBarView
             }
         }
-        .sheet(isPresented: $showNewSession) { NewSessionSheet() }
+        .sheet(isPresented: $showNewSession) {
+            NewSessionSheet(onStart: { title in
+                createSession(title: title)
+            })
+        }
         .onAppear {
             SeedData.seedIfNeeded(modelContext: modelContext)
         }
@@ -80,6 +85,13 @@ struct HomeView: View {
 
     private var startTab: some View {
         VStack(spacing: 0) {
+            // 页面标题（统一风格）
+            Text(lm.localized("钝器开工"))
+                .font(.appFont(.headline, useSerif: lm.useSerifFont))
+                .foregroundColor(lm.textColor)
+                .padding(.top, 12)
+                .padding(.bottom, 8)
+
             // 大开工按钮 — 占屏幕约 38% 高度
             Button {
                 showNewSession = true
@@ -88,12 +100,12 @@ struct HomeView: View {
                     .font(.appFont(size: 48, weight: .bold, useSerif: lm.useSerifFont))
                     .foregroundColor(lm.buttonTextColor)
                     .frame(maxWidth: .infinity)
-                    .frame(height: UIScreen.main.bounds.height * 0.38)
+                    .frame(height: UIScreen.main.bounds.height * 0.36)
                     .background(lm.primaryColor)
                     .clipShape(RoundedRectangle(cornerRadius: 24))
             }
             .padding(.horizontal, 24)
-            .padding(.top, 60)
+            .padding(.top, 8)
 
             // 今日流水标题
             HStack {
@@ -102,14 +114,9 @@ struct HomeView: View {
                     .fontWeight(.semibold)
                     .foregroundColor(lm.primaryColor)
                 Spacer()
-                if bluntStreak > 0 {
-                    Text("\(streakEmoji) \(streakLabel) \(bluntStreak) 天")
-                        .font(.appFont(.caption, useSerif: lm.useSerifFont))
-                        .foregroundColor(lm.primaryColor)
-                }
             }
             .padding(.horizontal, 28)
-            .padding(.top, 24)
+            .padding(.top, 20)
             .padding(.bottom, 12)
 
             // 今日流水列表 / 空状态
@@ -123,26 +130,59 @@ struct HomeView: View {
                         .font(.appFont(.body, useSerif: lm.useSerifFont))
                         .foregroundColor(lm.secondaryTextColor)
                 }
+                Spacer()
             } else {
                 ScrollView {
                     LazyVStack(spacing: 8) {
                         ForEach(todaySessions) { session in
-                            SessionRow(session: session)
+                            SessionRow(session: session, onResume: onSessionCreated)
                         }
                     }
                     .padding(.horizontal, 20)
                     .padding(.bottom, 4)
                 }
             }
+
+            // 钝器值胶囊块（右下）
+            if bluntStreak > 0 {
+                HStack {
+                    Spacer()
+                    HStack(spacing: 4) {
+                        Text(streakEmoji)
+                            .font(.system(size: 14))
+                        Text("\(streakLabel) \(bluntStreak) \(lm.localized("天"))")
+                            .font(.appFont(.caption, useSerif: lm.useSerifFont))
+                            .foregroundColor(lm.primaryColor)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 6)
+                    .background(lm.primaryColor.opacity(0.12))
+                    .clipShape(Capsule())
+                    .overlay(
+                        Capsule().stroke(lm.primaryColor.opacity(0.2), lineWidth: 1)
+                    )
+                }
+                .padding(.horizontal, 28)
+                .padding(.bottom, 4)
+            }
         }
+    }
+
+    // MARK: - 创建会话
+
+    private func createSession(title: String) {
+        let session = WorkSession(title: title)
+        modelContext.insert(session)
+        try? modelContext.save()
+        onSessionCreated?()
     }
 
     // MARK: - 底部标签栏
 
     private let tabDefs: [(tag: Int, icon: String, key: String)] = [
         (0, "house", "开始"),
-        (1, "chart.bar.xaxis", "回顾"),
-        (2, "clock.arrow.circlepath", "历史"),
+        (1, "list.bullet.clipboard", "计划"),
+        (2, "chart.bar.xaxis", "回顾"),
         (3, "gearshape", "设置"),
     ]
 
@@ -196,6 +236,7 @@ private struct SessionRow: View {
     @Environment(LocalizationManager.self) var lm
     @Environment(\.modelContext) private var modelContext
     let session: WorkSession
+    var onResume: (() -> Void)?
 
     private var timeText: String {
         let f = DateFormatter()
@@ -242,10 +283,12 @@ private struct SessionRow: View {
 
             // 复工按钮
             Button {
+                session.wasResumed = true
                 let completed = session.duration
                 session.startTime = Date().addingTimeInterval(-completed)
                 session.endTime = nil
                 try? modelContext.save()
+                onResume?()
             } label: {
                 Image(systemName: "arrow.clockwise")
                     .font(.caption)

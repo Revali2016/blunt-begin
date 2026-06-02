@@ -136,6 +136,23 @@ final class LocalizationManager {
         "确定删除标签":       ["zh": "确定删除标签",       "en": "Delete tag"],
         "关联的已完成会话不受影响": ["zh": "关联的已完成会话不受影响", "en": "Completed sessions are unaffected"],
         "回顾":              ["zh": "回顾",              "en": "Review"],
+        "计划":              ["zh": "计划",              "en": "Plan"],
+        "状态":              ["zh": "状态",              "en": "Status"],
+        "结束任务":          ["zh": "结束任务",           "en": "Finish"],
+        "所有任务":          ["zh": "所有任务",           "en": "All Tasks"],
+        "任务集名称":        ["zh": "任务集名称",         "en": "Group Name"],
+        "新建任务集":        ["zh": "新建任务集",         "en": "New Group"],
+        "还没有计划":        ["zh": "还没有计划",         "en": "No plans yet"],
+        "提前规划任务，开工前查看清单": ["zh": "提前规划任务，开工前查看清单", "en": "Plan ahead, check your list before starting"],
+        "置顶":              ["zh": "置顶",              "en": "Pin"],
+        "归档":              ["zh": "归档",              "en": "Archive"],
+        "输入任务…":         ["zh": "输入任务…",          "en": "Enter a task…"],
+        "添加计划":          ["zh": "添加计划",           "en": "Add Plan"],
+        "钝器开工":          ["zh": "钝器开工",           "en": "Blunt Forge"],
+        "天":                ["zh": "天",                "en": "day"],
+        "记一句复盘…":       ["zh": "记一句复盘…",        "en": "Write a reflection…"],
+        "选择标签":          ["zh": "选择标签",           "en": "Select Tag"],
+        "无标签":            ["zh": "无标签",             "en": "No Tag"],
     ]
 
     // ══════════════════════════════════════════

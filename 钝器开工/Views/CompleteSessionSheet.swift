@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// 完成归类弹窗：可选标签或跳过，也可「继续开工」直接开始下一任务
+/// 完成归类弹窗：首次完成必须选择标签，提交后才可结束
 struct CompleteSessionSheet: View {
     @Environment(LocalizationManager.self) var lm
     @Environment(\.dismiss) private var dismiss
@@ -10,7 +10,6 @@ struct CompleteSessionSheet: View {
     @Query(sort: \TagFolder.sortOrder) private var folders: [TagFolder]
 
     let onComplete: (String?, String?) -> Void  // (tagName, note)
-    let onContinue: (() -> Void)?
 
     @State private var selectedTag: String? = nil
     @State private var note = ""
@@ -107,32 +106,23 @@ struct CompleteSessionSheet: View {
                     .padding(.horizontal, 20)
                 }
 
-                // 底部按钮区
-                VStack(spacing: 4) {
-                    if let onContinue = onContinue {
-                        Button {
-                            onComplete(selectedTag, trimmedNote)
-                            dismiss()
-                            onContinue()
-                        } label: {
-                            Label(lm.localized("继续开工"), systemImage: "arrow.clockwise")
-                                .font(.appFont(.body, useSerif: lm.useSerifFont))
-                                .foregroundColor(lm.primaryColor)
-                        }
-                        .padding(.bottom, 4)
-                    }
-
-                    Button {
-                        onComplete(nil, trimmedNote)
-                        dismiss()
-                    } label: {
-                        Text(lm.localized("跳过，直接完成"))
-                            .font(.appFont(.body, useSerif: lm.useSerifFont))
-                            .foregroundColor(lm.secondaryTextColor)
-                    }
-                    .padding(.bottom, 24)
+                // ── 底部：结束任务按钮（必须选标签后才可用）──
+                Button {
+                    onComplete(selectedTag, trimmedNote)
+                    dismiss()
+                } label: {
+                    Text(lm.localized("结束任务"))
+                        .font(.appFont(.body, useSerif: lm.useSerifFont))
+                        .fontWeight(.semibold)
+                        .foregroundColor(lm.buttonTextColor)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 50)
+                        .background(selectedTag == nil ? Color.gray : lm.primaryColor)
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
-                .padding(.top, 8)
+                .disabled(selectedTag == nil)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 16)
             }
             .background(lm.backgroundColor)
         }

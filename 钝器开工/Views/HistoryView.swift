@@ -4,6 +4,7 @@ import SwiftData
 /// 历史记录：按日期分组（今天 / 昨天 / 更早），每组显示总时长与会话列表
 struct HistoryView: View {
     @Environment(LocalizationManager.self) var lm
+    var onSessionResumed: (() -> Void)?
 
     @Query(sort: \WorkSession.startTime, order: .reverse) private var allSessions: [WorkSession]
 
@@ -22,7 +23,6 @@ struct HistoryView: View {
         let today = calendar.startOfDay(for: Date())
         let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
 
-        // 使用 Date 作为分组 key
         var dict: [Date: [WorkSession]] = [:]
         for s in completed {
             let day = calendar.startOfDay(for: s.startTime)
@@ -47,17 +47,12 @@ struct HistoryView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if completed.isEmpty {
-                    emptyState
-                } else {
-                    listContent
-                }
+        Group {
+            if completed.isEmpty {
+                emptyState
+            } else {
+                listContent
             }
-            .background(lm.backgroundColor)
-            .navigationTitle(lm.localized("历史"))
-            .navigationBarTitleDisplayMode(.inline)
         }
     }
 
@@ -76,34 +71,55 @@ struct HistoryView: View {
         .background(lm.backgroundColor)
     }
 
-    // MARK: - 列表
+    // MARK: - 列表（ScrollView + LazyVStack，卡片风格）
 
     private var listContent: some View {
-        List {
-            ForEach(groups, id: \.date) { group in
-                Section {
-                    // 当日总时长
-                    HStack {
-                        Text("\(lm.localized("总计")) · \(formatDuration(group.totalDuration))")
-                            .font(.appFont(.caption, useSerif: lm.useSerifFont))
-                            .foregroundColor(lm.primaryColor)
-                        Spacer()
-                    }
-                    .listRowBackground(Color.clear)
+        ScrollView {
+            LazyVStack(spacing: 16) {
+                ForEach(groups, id: \.date) { group in
+                    dayCard(group)
+                }
+            }
+            .padding(16)
+        }
+    }
 
-                    // 各会话
-                    ForEach(group.sessions) { session in
-                        sessionRow(session)
-                    }
-                } header: {
-                    Text(group.title)
-                        .font(.appFont(.headline, useSerif: lm.useSerifFont))
-                        .foregroundColor(lm.textColor)
+    // MARK: - 每日卡片
+
+    private func dayCard(_ group: DateGroup) -> some View {
+        VStack(spacing: 0) {
+            // 日期标题 + 总时长
+            HStack {
+                Text(group.title)
+                    .font(.appFont(.headline, useSerif: lm.useSerifFont))
+                    .foregroundColor(lm.textColor)
+                Spacer()
+                Text(lm.localized("总计"))
+                    .font(.appFont(.caption, useSerif: lm.useSerifFont))
+                    .foregroundColor(lm.secondaryTextColor)
+                Text(formatDuration(group.totalDuration))
+                    .font(.appFont(.subheadline, useSerif: lm.useSerifFont))
+                    .foregroundColor(lm.primaryColor)
+            }
+            .padding(.bottom, 14)
+
+            Divider()
+                .padding(.bottom, 8)
+
+            // 各会话
+            ForEach(group.sessions) { session in
+                sessionRow(session)
+
+                if session.id != group.sessions.last?.id {
+                    Divider()
+                        .padding(.vertical, 4)
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(lm.backgroundColor)
+        .padding(20)
+        .background(lm.cardBackgroundColor)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .shadow(color: .black.opacity(0.06), radius: 4, y: 2)
     }
 
     // MARK: - 单条会话行
@@ -178,10 +194,12 @@ struct HistoryView: View {
     // MARK: - 复工
 
     private func resumeSession(_ session: WorkSession) {
+        session.wasResumed = true
         let completed = session.duration
         session.startTime = Date().addingTimeInterval(-completed)
         session.endTime = nil
         try? modelContext.save()
+        onSessionResumed?()
     }
 
     // MARK: - 格式化工具

@@ -45,17 +45,12 @@ struct DailyReviewView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if completed.isEmpty {
-                    emptyState
-                } else {
-                    listContent
-                }
+        Group {
+            if completed.isEmpty {
+                emptyState
+            } else {
+                listContent
             }
-            .background(lm.backgroundColor)
-            .navigationTitle(lm.localized("回顾"))
-            .navigationBarTitleDisplayMode(.inline)
         }
     }
 

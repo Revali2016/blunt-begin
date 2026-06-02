@@ -115,8 +115,14 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background(lm.backgroundColor)
             .onAppear { selectedKey = lm.themeKey }
-            .navigationTitle(lm.localized("设置"))
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(lm.localized("设置"))
+                        .font(.appFont(.headline, useSerif: lm.useSerifFont))
+                }
+            }
         }
     }
 
