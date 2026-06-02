@@ -91,7 +91,8 @@ struct HistoryView: View {
             // 日期标题 + 总时长
             HStack {
                 Text(group.title)
-                    .font(.appFont(.headline, useSerif: lm.useSerifFont))
+                    .font(.appFont(.title3, useSerif: lm.useSerifFont))
+                    .fontWeight(.bold)
                     .foregroundColor(lm.textColor)
                 Spacer()
                 Text(lm.localized("总计"))

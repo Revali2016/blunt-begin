@@ -111,6 +111,18 @@ struct SettingsView: View {
                     }
                     .listRowBackground(cardStyle)
                 }
+
+                // ── 任务夹管理入口 ──
+                Section {
+                    NavigationLink {
+                        PlanFolderManageView()
+                    } label: {
+                        Text(lm.localized("任务夹管理"))
+                            .font(.appFont(.body, useSerif: lm.useSerifFont))
+                            .foregroundColor(lm.textColor)
+                    }
+                    .listRowBackground(cardStyle)
+                }
             }
             .scrollContentBackground(.hidden)
             .background(lm.backgroundColor)

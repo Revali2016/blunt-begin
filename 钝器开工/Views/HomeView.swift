@@ -29,20 +29,12 @@ struct HomeView: View {
         }
     }
 
-    // 钝器值 emoji 和标签
+    // 钝器值 emoji
     private var streakEmoji: String {
         if bluntStreak >= 100 { return "💎" }
         if bluntStreak >= 30  { return "⚔️" }
         if bluntStreak >= 21  { return "🛡️" }
         return "🔥"
-    }
-
-    private var streakLabel: String {
-        if bluntStreak >= 100 { return "钝器宗师" }
-        if bluntStreak >= 30  { return "钝器大师" }
-        if bluntStreak >= 21  { return "钝器高手" }
-        if bluntStreak >= 7   { return "钝器学徒" }
-        return "钝器值"
     }
 
     var body: some View {
@@ -119,51 +111,52 @@ struct HomeView: View {
             .padding(.top, 20)
             .padding(.bottom, 12)
 
-            // 今日流水列表 / 空状态
-            if todaySessions.isEmpty {
-                Spacer()
-                VStack(spacing: 12) {
-                    Image(systemName: "cup.and.saucer")
-                        .font(.system(size: 40))
-                        .foregroundColor(lm.primaryColor.opacity(0.4))
-                    Text(lm.localized("今天还没有开工"))
-                        .font(.appFont(.body, useSerif: lm.useSerifFont))
-                        .foregroundColor(lm.secondaryTextColor)
-                }
-                Spacer()
-            } else {
-                ScrollView {
-                    LazyVStack(spacing: 8) {
-                        ForEach(todaySessions) { session in
-                            SessionRow(session: session, onResume: onSessionCreated)
-                        }
+            // 今日流水列表 / 空状态（含浮窗钝器值）
+            ZStack(alignment: .bottomTrailing) {
+                if todaySessions.isEmpty {
+                    VStack(spacing: 12) {
+                        Image(systemName: "cup.and.saucer")
+                            .font(.system(size: 40))
+                            .foregroundColor(lm.primaryColor.opacity(0.4))
+                        Text(lm.localized("今天还没有开工"))
+                            .font(.appFont(.body, useSerif: lm.useSerifFont))
+                            .foregroundColor(lm.secondaryTextColor)
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 4)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    ScrollView {
+                        LazyVStack(spacing: 8) {
+                            ForEach(todaySessions) { session in
+                                SessionRow(session: session, onResume: onSessionCreated)
+                            }
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 4)
+                    }
                 }
-            }
 
-            // 钝器值胶囊块（右下）
-            if bluntStreak > 0 {
-                HStack {
-                    Spacer()
-                    HStack(spacing: 4) {
+                // 钝器值浮窗（液态玻璃）
+                if bluntStreak > 0 {
+                    HStack(spacing: 8) {
                         Text(streakEmoji)
-                            .font(.system(size: 14))
-                        Text("\(streakLabel) \(bluntStreak) \(lm.localized("天"))")
-                            .font(.appFont(.caption, useSerif: lm.useSerifFont))
+                            .font(.system(size: 28))
+                        Text("\(lm.localized("坚持")) \(bluntStreak) \(lm.localized("天"))")
+                            .font(.appFont(.subheadline, useSerif: lm.useSerifFont))
+                            .fontWeight(.bold)
                             .foregroundColor(lm.primaryColor)
                     }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 6)
-                    .background(lm.primaryColor.opacity(0.12))
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 12)
+                    .background(.ultraThinMaterial)
                     .clipShape(Capsule())
                     .overlay(
-                        Capsule().stroke(lm.primaryColor.opacity(0.2), lineWidth: 1)
+                        Capsule()
+                            .stroke(lm.primaryColor.opacity(0.3), lineWidth: 1)
                     )
+                    .shadow(color: .black.opacity(0.15), radius: 8, y: 4)
+                    .padding(.trailing, 12)
+                    .padding(.bottom, 4)
                 }
-                .padding(.horizontal, 28)
-                .padding(.bottom, 4)
             }
         }
     }

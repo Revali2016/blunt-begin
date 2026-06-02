@@ -85,7 +85,8 @@ struct DailyReviewView: View {
             // 日期标题
             HStack {
                 Text(group.title)
-                    .font(.appFont(.headline, useSerif: lm.useSerifFont))
+                    .font(.appFont(.title3, useSerif: lm.useSerifFont))
+                    .fontWeight(.bold)
                     .foregroundColor(lm.textColor)
                 Spacer()
                 Text("🎯 \(group.sessions.count) 次")
