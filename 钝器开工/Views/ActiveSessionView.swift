@@ -133,16 +133,23 @@ struct ActiveSessionView: View {
         return tags.first(where: { $0.name == name }).map { Color(hex: $0.color) }
     }
 
+    /// 当前标签本地化显示名
+    private var currentTagDisplayName: String? {
+        guard let name = session.tagName else { return nil }
+        guard let tag = tags.first(where: { $0.name == name }) else { return name }
+        return lm.currentLanguage == "zh" ? tag.name : tag.nameEn
+    }
+
     private var tagBar: some View {
         Button {
             showTagPicker = true
         } label: {
             HStack(spacing: 6) {
-                if let tagName = session.tagName {
+                if let displayName = currentTagDisplayName {
                     Circle()
                         .fill(currentTagColor ?? lm.primaryColor)
                         .frame(width: 10, height: 10)
-                    Text(tagName)
+                    Text(displayName)
                         .font(.appFont(.subheadline, useSerif: lm.useSerifFont))
                     Image(systemName: "pencil")
                         .font(.caption2)

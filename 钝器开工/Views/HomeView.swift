@@ -228,6 +228,7 @@ struct HomeView: View {
 private struct SessionRow: View {
     @Environment(LocalizationManager.self) var lm
     @Environment(\.modelContext) private var modelContext
+    @Query(sort: \Tag.sortOrder) private var tags: [Tag]
     let session: WorkSession
     var onResume: (() -> Void)?
 
@@ -246,12 +247,19 @@ private struct SessionRow: View {
         return "\(h) \(lm.localized("小时")) \(m) \(lm.localized("分钟"))"
     }
 
+    /// 本地化标签名
+    private var localizedTagName: String? {
+        guard let name = session.tagName else { return nil }
+        guard let tag = tags.first(where: { $0.name == name }) else { return name }
+        return lm.currentLanguage == "zh" ? tag.name : tag.nameEn
+    }
+
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 12) {
             Text(timeText)
-                .font(.appFont(.caption, useSerif: lm.useSerifFont))
+                .font(.appFont(.subheadline, useSerif: lm.useSerifFont))
                 .foregroundColor(lm.secondaryTextColor)
-                .frame(width: 44, alignment: .leading)
+                .frame(width: 52, alignment: .leading)
 
             Text(session.title)
                 .font(.appFont(.body, useSerif: lm.useSerifFont))
@@ -260,18 +268,18 @@ private struct SessionRow: View {
 
             Spacer()
 
-            if let tag = session.tagName {
+            if let tag = localizedTagName {
                 Text(tag)
-                    .font(.appFont(.caption2, useSerif: lm.useSerifFont))
+                    .font(.appFont(.caption, useSerif: lm.useSerifFont))
                     .foregroundColor(lm.primaryColor)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 2)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 4)
                     .background(lm.primaryColor.opacity(0.1))
                     .clipShape(Capsule())
             }
 
             Text(durationText)
-                .font(.appFont(.caption, useSerif: lm.useSerifFont))
+                .font(.appFont(.subheadline, useSerif: lm.useSerifFont))
                 .foregroundColor(lm.primaryColor)
 
             // 复工按钮
@@ -284,19 +292,19 @@ private struct SessionRow: View {
                 onResume?()
             } label: {
                 Image(systemName: "arrow.clockwise")
-                    .font(.caption)
+                    .font(.subheadline)
                     .fontWeight(.semibold)
                     .foregroundColor(lm.primaryColor)
-                    .padding(6)
+                    .padding(8)
                     .background(lm.primaryColor.opacity(0.1))
                     .clipShape(Circle())
             }
             .buttonStyle(.plain)
         }
-        .padding(.vertical, 10)
-        .padding(.horizontal, 14)
+        .padding(.vertical, 14)
+        .padding(.horizontal, 20)
         .background(lm.cardBackgroundColor)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
         .shadow(color: .black.opacity(0.04), radius: 2, y: 1)
     }
 }

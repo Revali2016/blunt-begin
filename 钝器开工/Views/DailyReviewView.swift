@@ -160,10 +160,11 @@ struct DailyReviewView: View {
     private func tagBreakdown(_ sessions: [WorkSession]) -> [(name: String, color: String?, count: Int, duration: TimeInterval)] {
         let grouped = Dictionary(grouping: sessions) { $0.tagName }
         return grouped.map { tagName, sessions in
-            let color = tags.first { $0.name == tagName }?.color
+            let tag = tags.first { $0.name == tagName }
+            let color = tag?.color
             let name: String
             if let tagName = tagName {
-                name = tagName
+                name = lm.currentLanguage == "zh" ? tagName : (tag?.nameEn ?? tagName)
             } else {
                 name = lm.currentLanguage == "zh" ? "未归类" : "Uncategorized"
             }

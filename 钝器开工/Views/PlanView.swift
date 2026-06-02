@@ -211,7 +211,7 @@ private struct PlanTaskListView: View {
                     .font(.appFont(.headline, useSerif: lm.useSerifFont))
             }
             ToolbarItem(placement: .topBarTrailing) {
-                HStack(spacing: 8) {
+                HStack(spacing: 20) {
                     Button {
                         showConfig = true
                     } label: {

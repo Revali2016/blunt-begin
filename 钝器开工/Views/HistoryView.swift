@@ -7,6 +7,7 @@ struct HistoryView: View {
     var onSessionResumed: (() -> Void)?
 
     @Query(sort: \WorkSession.startTime, order: .reverse) private var allSessions: [WorkSession]
+    @Query(sort: \Tag.sortOrder) private var tags: [Tag]
 
     @State private var expandedNoteID: UUID?
 
@@ -125,6 +126,13 @@ struct HistoryView: View {
 
     // MARK: - 单条会话行
 
+    /// 本地化标签名
+    private func localizedTagName(for session: WorkSession) -> String? {
+        guard let name = session.tagName else { return nil }
+        guard let tag = tags.first(where: { $0.name == name }) else { return name }
+        return lm.currentLanguage == "zh" ? tag.name : tag.nameEn
+    }
+
     private func sessionRow(_ session: WorkSession) -> some View {
         let hasNote = !(session.note?.trimmingCharacters(in: .whitespaces) ?? "").isEmpty
         let isExpanded = expandedNoteID == session.id
@@ -151,7 +159,7 @@ struct HistoryView: View {
                     }
                     .buttonStyle(.plain)
                 }
-                if let tag = session.tagName {
+                if let tag = localizedTagName(for: session) {
                     Text(tag)
                         .font(.appFont(.caption2, useSerif: lm.useSerifFont))
                         .foregroundColor(lm.primaryColor)
