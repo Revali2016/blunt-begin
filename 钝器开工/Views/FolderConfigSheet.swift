@@ -108,9 +108,13 @@ struct FolderConfigSheet: View {
                 .padding(.vertical, 24)
             }
             .background(lm.backgroundColor)
-            .navigationTitle(lm.localized("编辑"))
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(lm.localized("编辑"))
+                        .font(.appFont(.headline, useSerif: lm.useSerifFont))
+                }
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button(lm.localized("取消")) { dismiss() }
                         .foregroundColor(lm.primaryColor)

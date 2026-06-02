@@ -55,9 +55,13 @@ struct PlanFolderManageView: View {
         }
         .scrollContentBackground(.hidden)
         .background(lm.backgroundColor)
-        .navigationTitle(lm.localized("任务夹管理"))
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(lm.localized("任务夹管理"))
+                    .font(.appFont(.headline, useSerif: lm.useSerifFont))
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     showAddFolder = true

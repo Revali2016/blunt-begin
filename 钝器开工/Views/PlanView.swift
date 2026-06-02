@@ -109,8 +109,13 @@ struct PlanView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(lm.backgroundColor)
-        .navigationTitle(lm.localized("计划"))
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(lm.localized("计划"))
+                    .font(.appFont(.headline, useSerif: lm.useSerifFont))
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     showAddFolder = true
@@ -198,9 +203,13 @@ private struct PlanTaskListView: View {
             }
         }
         .background(lm.backgroundColor)
-        .navigationTitle(group?.name ?? "")
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(group?.name ?? "")
+                    .font(.appFont(.headline, useSerif: lm.useSerifFont))
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 HStack(spacing: 8) {
                     Button {
@@ -407,9 +416,13 @@ private struct PlanTaskListView: View {
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
             .background(lm.backgroundColor)
-            .navigationTitle(lm.localized("移动到任务夹"))
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(lm.localized("移动到任务夹"))
+                        .font(.appFont(.headline, useSerif: lm.useSerifFont))
+                }
                 ToolbarItem(placement: .cancellationAction) {
                     Button(lm.localized("取消")) {
                         showArchivePicker = false
@@ -445,9 +458,13 @@ private struct PlanTaskListView: View {
                 Spacer()
             }
             .background(lm.backgroundColor)
-            .navigationTitle(lm.localized("添加计划"))
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(lm.localized("添加计划"))
+                        .font(.appFont(.headline, useSerif: lm.useSerifFont))
+                }
                 ToolbarItem(placement: .cancellationAction) {
                     Button(lm.localized("取消")) {
                         newTaskTitle = ""
