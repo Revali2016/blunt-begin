@@ -55,9 +55,10 @@ struct ActiveSessionView: View {
 
                 // 暂停状态提示
                 if isPaused {
-                    Text("⏸")
-                        .font(.system(size: 32))
-                        .opacity(0.6)
+                    Image(systemName: "pause.circle.fill")
+                        .font(.system(size: 44))
+                        .foregroundColor(lm.primaryColor)
+                        .symbolRenderingMode(.hierarchical)
                 }
 
                 Spacer()
