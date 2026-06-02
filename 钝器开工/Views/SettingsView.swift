@@ -21,9 +21,11 @@ struct SettingsView: View {
                         Picker("", selection: Bindable(lm).currentLanguage) {
                             Text(lm.localized("中文")).tag("zh")
                             Text("English").tag("en")
+                            Text("日本語").tag("ja")
+                            Text("한국어").tag("ko")
                         }
                         .pickerStyle(.segmented)
-                        .frame(width: 140)
+                        .frame(width: 280)
                     }
                     .listRowBackground(cardStyle)
                 }

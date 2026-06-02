@@ -33,7 +33,12 @@ struct DailyReviewView: View {
                 title = lm.localized("昨天")
             } else {
                 let f = DateFormatter()
-                f.dateFormat = lm.currentLanguage == "zh" ? "MM月dd日" : "MMM dd"
+                switch lm.currentLanguage {
+                case "zh": f.dateFormat = "MM月dd日"
+                case "ja": f.dateFormat = "M月d日"
+                case "ko": f.dateFormat = "M월 d일"
+                default:   f.dateFormat = "MMM dd"
+                }
                 title = f.string(from: day)
             }
             let total = sessions.reduce(0) { $0 + $1.duration }
@@ -166,7 +171,12 @@ struct DailyReviewView: View {
             if let tagName = tagName {
                 name = lm.currentLanguage == "zh" ? tagName : (tag?.nameEn ?? tagName)
             } else {
-                name = lm.currentLanguage == "zh" ? "未归类" : "Uncategorized"
+                switch lm.currentLanguage {
+                case "zh": name = "未归类"
+                case "ja": name = "未分類"
+                case "ko": name = "미분류"
+                default:   name = "Uncategorized"
+                }
             }
             let total = sessions.reduce(0) { $0 + $1.duration }
             return (name, color, sessions.count, total)
