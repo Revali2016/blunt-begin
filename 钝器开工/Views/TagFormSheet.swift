@@ -198,7 +198,7 @@ struct TagFormSheet: View {
     // MARK: - Helpers
 
     private func folderDisplayName(_ folder: TagFolder) -> String {
-        lm.currentLanguage == "zh" ? folder.name : folder.nameEn
+        folder.localizedName(for: lm.currentLanguage)
     }
 
     private var navTitle: String {

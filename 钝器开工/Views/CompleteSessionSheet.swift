@@ -129,12 +129,12 @@ struct CompleteSessionSheet: View {
     }
 
     private func folderName(_ folder: TagFolder) -> String {
-        lm.currentLanguage == "zh" ? folder.name : folder.nameEn
+        folder.localizedName(for: lm.currentLanguage)
     }
 
     /// 根据当前语言返回标签显示名
     private func displayName(for tag: Tag) -> String {
-        lm.currentLanguage == "zh" ? tag.name : tag.nameEn
+        tag.localizedName(for: lm.currentLanguage)
     }
 
     /// trim 后的 note，空字符串视为 nil

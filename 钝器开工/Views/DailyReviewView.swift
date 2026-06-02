@@ -169,7 +169,7 @@ struct DailyReviewView: View {
             let color = tag?.color
             let name: String
             if let tagName = tagName {
-                name = lm.currentLanguage == "zh" ? tagName : (tag?.nameEn ?? tagName)
+                name = tag?.localizedName(for: lm.currentLanguage) ?? tagName
             } else {
                 switch lm.currentLanguage {
                 case "zh": name = "未归类"

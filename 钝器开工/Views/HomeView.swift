@@ -251,7 +251,7 @@ private struct SessionRow: View {
     private var localizedTagName: String? {
         guard let name = session.tagName else { return nil }
         guard let tag = tags.first(where: { $0.name == name }) else { return name }
-        return lm.currentLanguage == "zh" ? tag.name : tag.nameEn
+        return tag.localizedName(for: lm.currentLanguage)
     }
 
     var body: some View {

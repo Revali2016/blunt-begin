@@ -135,7 +135,7 @@ struct HistoryView: View {
     private func localizedTagName(for session: WorkSession) -> String? {
         guard let name = session.tagName else { return nil }
         guard let tag = tags.first(where: { $0.name == name }) else { return name }
-        return lm.currentLanguage == "zh" ? tag.name : tag.nameEn
+        return tag.localizedName(for: lm.currentLanguage)
     }
 
     private func sessionRow(_ session: WorkSession) -> some View {

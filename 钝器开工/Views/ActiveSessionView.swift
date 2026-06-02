@@ -137,7 +137,7 @@ struct ActiveSessionView: View {
     private var currentTagDisplayName: String? {
         guard let name = session.tagName else { return nil }
         guard let tag = tags.first(where: { $0.name == name }) else { return name }
-        return lm.currentLanguage == "zh" ? tag.name : tag.nameEn
+        return tag.localizedName(for: lm.currentLanguage)
     }
 
     private var tagBar: some View {
@@ -268,7 +268,7 @@ struct ActiveSessionView: View {
     }
 
     private func displayName(for tag: Tag) -> String {
-        lm.currentLanguage == "zh" ? tag.name : tag.nameEn
+        tag.localizedName(for: lm.currentLanguage)
     }
 
     // MARK: - 计时控制
